@@ -1,0 +1,84 @@
+<div>
+  <h1 class="text-2xl font-bold">Recetas</h1>
+  <p class="text-sm text-sumi-500">Insumos y cantidades de cada bebida. Al vender, se descuentan solos del inventario.</p>
+</div>
+
+<!-- Diseño de dos paneles: lista a la izquierda, constructor a la derecha -->
+<div class="mt-5 grid gap-5 lg:grid-cols-[320px_1fr]">
+  <aside class="tarjeta h-fit overflow-hidden">
+    <div class="border-b border-sumi-200 p-3"><input [(ngModel)]="listFilter" type="search" class="campo" placeholder="Buscar bebida…" /></div>
+    <ul class="max-h-[65vh] divide-y divide-sumi-100 overflow-y-auto">
+      @for (r of visibles(); track r.id) {
+        <li>
+          <button class="flex w-full items-center gap-3 p-3 text-left hover:bg-kraft-100/40" [class.bg-kraft-100]="seleccionada()?.id === r.id" (click)="abrir(r.id)">
+            <img [src]="r.imagen_url | imagen" alt="" class="h-11 w-11 rounded-lg bg-kraft-50 object-contain p-0.5" />
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-semibold">{{ r.nombre }}</p>
+              <p class="text-xs text-sumi-500">{{ r.num_insumos }} insumos · costo {{ r.costo | currency: 'MXN' : 'symbol-narrow' }}</p>
+            </div>
+            @if (r.num_insumos > 0) {
+              <span class="text-sm font-bold" [class]="colorMargen(r.margen)">{{ r.margen | number: '1.0-0' }}%</span>
+            } @else {
+              <span class="chip bg-amber-100 text-amber-700">Sin receta</span>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  </aside>
+
+  @if (seleccionada(); as s) {
+    <section class="tarjeta p-5">
+      <div class="flex flex-wrap items-center gap-4">
+        <img [src]="s.imagen_url | imagen" alt="" class="h-20 w-24 rounded-xl bg-kraft-50 object-contain p-1" />
+        <div class="flex-1">
+          <h2 class="text-xl font-bold">{{ s.nombre }}</h2>
+          <p class="text-sm text-sumi-500">Precio de venta {{ s.precio | currency: 'MXN' : 'symbol-narrow' }}</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-center">
+          <div class="rounded-xl bg-kraft-100/60 px-4 py-2"><p class="text-[11px] text-sumi-500">Costo por bebida</p><p class="text-lg font-extrabold">{{ costoTotal() | currency: 'MXN' : 'symbol-narrow' }}</p></div>
+          <div class="rounded-xl bg-kraft-100/60 px-4 py-2"><p class="text-[11px] text-sumi-500">Margen</p><p class="text-lg font-extrabold" [class]="colorMargen(margen())">{{ margen() | number: '1.0-1' }}%</p></div>
+        </div>
+      </div>
+
+      <h3 class="mt-6 text-sm font-bold uppercase tracking-wide text-sumi-700">Insumos para 1 bebida</h3>
+      <div class="mt-2 overflow-x-auto rounded-xl border border-sumi-200">
+        <table class="tabla">
+          <thead><tr><th>Insumo</th><th class="w-32">Cantidad</th><th>Unidad</th><th class="text-right">Costo</th>@if (sesion.esAdmin()) { <th></th> }</tr></thead>
+          <tbody>
+            @for (r of renglones; track $index; let i = $index) {
+              <tr>
+                <td>
+                  <select [(ngModel)]="r.insumo_id" class="campo !py-1.5" [disabled]="!sesion.esAdmin()">
+                    <option [ngValue]="null" disabled>Elige un insumo</option>
+                    @for (ins of insumos(); track ins.id) { <option [ngValue]="ins.id">{{ ins.nombre }} ({{ ins.clase_abc }})</option> }
+                  </select>
+                </td>
+                <td><input type="number" min="0" step="0.5" [(ngModel)]="r.cantidad" class="campo !py-1.5" [disabled]="!sesion.esAdmin()" /></td>
+                <td>{{ insumo(r.insumo_id)?.unidad || '—' }}</td>
+                <td class="text-right font-semibold">{{ costoRenglon(r) | currency: 'MXN' : 'symbol-narrow' }}</td>
+                @if (sesion.esAdmin()) { <td class="text-right"><button class="text-shu" (click)="quitarRenglon(i)" aria-label="Quitar">✕</button></td> }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (sesion.esAdmin()) {
+        <button class="mt-2 text-sm font-semibold text-sumi-700 hover:underline" (click)="agregarRenglon()">+ Agregar insumo</button>
+      }
+
+      <h3 class="mt-6 text-sm font-bold uppercase tracking-wide text-sumi-700">Pasos de preparación</h3>
+      <textarea [(ngModel)]="preparacion" rows="5" class="campo mt-2 font-mono" [disabled]="!sesion.esAdmin()"
+                placeholder="1. Extraer un espresso doble.&#10;2. Vaporizar la leche…"></textarea>
+      <p class="mt-1 text-xs text-sumi-500">El barista ve estos pasos en el tablero de la barra.</p>
+
+      @if (sesion.esAdmin()) {
+        <div class="mt-5 flex justify-end">
+          <button class="btn-primario" (click)="guardar()" [disabled]="guardando()">{{ guardando() ? 'Guardando…' : 'Guardar receta' }}</button>
+        </div>
+      } @else {
+        <p class="mt-5 rounded-lg bg-kraft-100/60 p-3 text-xs text-sumi-500">Solo el administrador puede modificar recetas.</p>
+      }
+    </section>
+  }
+</div>

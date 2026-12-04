@@ -1,0 +1,8 @@
+Flask
+Flask-Cors
+Flask-MySQLdb
+Pillow
+openpyxl
+reportlab
+cryptography
+qrcode

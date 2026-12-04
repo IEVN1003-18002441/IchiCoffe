@@ -1,0 +1,257 @@
+<!-- ===================== PORTADA (clara y cálida) ===================== -->
+<section class="relative overflow-hidden bg-gradient-to-br from-kraft-50 via-washi to-shu-50">
+  <!-- manchas de color suaves, como luz de mañana -->
+  <div class="pointer-events-none absolute -top-32 -right-24 h-[28rem] w-[28rem] rounded-full bg-kraft-200/60 blur-3xl"></div>
+  <div class="pointer-events-none absolute -bottom-40 -left-24 h-[24rem] w-[24rem] rounded-full bg-shu-100/70 blur-3xl"></div>
+  <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 md:py-20 lg:grid-cols-[1.05fr_1fr]">
+    <div>
+      <span class="inline-flex items-center gap-2 rounded-full border border-kraft-300 bg-white/70 px-3 py-1 text-xs font-medium text-kraft-800 shadow-xs">
+        <span class="h-2 w-2 rounded-full bg-matcha"></span> Recién hecho en León, Gto.
+      </span>
+      <h1 class="mt-5 font-display text-4xl leading-[1.15] font-extrabold text-heading sm:text-5xl lg:text-6xl">
+        Café de especialidad,<br />
+        <span class="text-brand">una taza a la vez.</span>
+      </h1>
+      <p class="mt-6 max-w-lg text-lg leading-relaxed text-body">
+        Lattes cremosos, matcha, malteadas y postres caseros preparados al momento.
+        Pide desde el celular y recoge sin fila, o te lo llevamos a casa.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a routerLink="/catalogo" class="inline-flex items-center gap-2 rounded-base bg-brand px-6 py-3 text-base font-medium text-white shadow-sm hover:bg-brand-strong focus:ring-4 focus:ring-brand-medium">
+          Pedir ahora
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+        </a>
+        <a href="#historia" class="inline-flex items-center rounded-base border border-default-medium bg-white px-6 py-3 text-base font-medium text-heading shadow-xs hover:bg-neutral-secondary-medium">Nuestra historia</a>
+      </div>
+      <dl class="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-kraft-200 pt-6">
+        <div><dt class="text-xs text-body-subtle">Sucursales</dt><dd class="mt-1 font-display text-3xl font-extrabold text-heading">{{ suc.sucursales().length || 3 }}</dd></div>
+        <div><dt class="text-xs text-body-subtle">Calificación</dt><dd class="mt-1 font-display text-3xl font-extrabold text-heading">{{ promedio() }} <span class="text-lg text-fg-yellow">★</span></dd></div>
+        <div><dt class="text-xs text-body-subtle">Para recoger</dt><dd class="mt-1 font-display text-3xl font-extrabold text-heading">~15<span class="text-lg"> min</span></dd></div>
+      </dl>
+    </div>
+
+    <!-- Bodegón: bebida principal y dos antojos -->
+    <div class="relative mx-auto aspect-square w-full max-w-lg">
+      <div class="absolute inset-[8%] rounded-full bg-gradient-to-br from-kraft-200 to-shu-100 shadow-inner"></div>
+      <div class="absolute inset-[16%] rounded-full border-2 border-dashed border-white/70"></div>
+      @let principal = destacadoHero()[0];
+      @if (principal) {
+        <img [src]="principal.imagen_url | imagen" [alt]="principal.nombre" class="absolute inset-[10%] h-[80%] w-[80%] object-contain drop-shadow-xl" width="800" height="800" />
+      }
+      @for (p of destacadoHero().slice(1); track p.id; let i = $index) {
+        <a routerLink="/catalogo" class="absolute flex w-40 items-center gap-2 rounded-2xl bg-white/95 p-2 pr-3 shadow-lg ring-1 ring-default transition hover:-translate-y-0.5 sm:w-48"
+           [class]="i === 0 ? 'bottom-[4%] -left-1 sm:left-0' : 'top-[6%] -right-1 sm:right-0'">
+          <img [src]="p.imagen_url | imagen" [alt]="p.nombre" class="h-12 w-12 shrink-0 rounded-xl bg-kraft-50 object-contain p-1" loading="lazy" />
+          <span class="min-w-0 leading-tight">
+            <span class="block truncate text-xs font-semibold text-heading">{{ p.nombre }}</span>
+            <span class="text-xs font-bold text-fg-brand">{{ p.precio_vigente | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</span>
+          </span>
+        </a>
+      }
+      <span class="absolute top-[42%] -left-2 hidden rounded-full bg-matcha px-3 py-1 text-xs font-semibold text-white shadow-md sm:inline-block">Hecho al momento</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PILARES ===================== -->
+<section class="mx-auto max-w-7xl px-4 py-16 md:py-20">
+  <div class="mx-auto max-w-2xl text-center">
+    <p class="text-xs font-semibold tracking-[0.25em] text-kraft-700 uppercase">Lo que nos mueve</p>
+    <h2 class="mt-2 font-display text-3xl font-extrabold text-heading md:text-4xl">Así preparamos tu café</h2>
+  </div>
+  <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    @for (p of pilares; track p.titulo) {
+      <article class="rounded-base border border-default bg-neutral-primary-soft p-6 shadow-xs transition hover:-translate-y-1 hover:shadow-md">
+        <span class="grid h-12 w-12 place-items-center rounded-xl" [class]="p.color">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path [attr.d]="p.icono"/></svg>
+        </span>
+        <h3 class="mt-4 text-lg font-semibold text-heading">{{ p.titulo }}</h3>
+        <p class="mt-2 text-sm leading-relaxed text-body">{{ p.texto }}</p>
+      </article>
+    }
+  </div>
+</section>
+
+<!-- ===================== HISTORIA ===================== -->
+<section id="historia" class="scroll-mt-24 border-y border-default bg-neutral-primary-soft">
+  <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 md:grid-cols-2 md:py-20">
+    <div class="relative order-last md:order-first">
+      <!-- Toque japonés discreto: "una taza a la vez" en vertical, fuera del texto -->
+      <span class="pointer-events-none absolute top-6 -left-2 hidden font-display text-sm tracking-[0.5em] text-kraft-400 select-none [writing-mode:vertical-rl] lg:block" aria-hidden="true">一杯ずつ</span>
+      <figure class="relative mx-auto max-w-xl lg:ml-8">
+        <img src="assets/marca/historia.webp" alt="Barista preparando café de goteo con una tetera de cuello de cisne en la barra de madera"
+             class="aspect-[4/3] w-full rounded-3xl object-cover shadow-xl ring-1 ring-black/5" loading="lazy" width="1200" height="896" />
+        <figcaption class="absolute -bottom-5 left-5 flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-lg ring-1 ring-default backdrop-blur">
+          <img src="assets/marca/logo.webp" alt="" class="h-9 w-9" aria-hidden="true" />
+          <span class="leading-tight">
+            <span class="block text-sm font-semibold text-heading">Café de goteo, frente a ti</span>
+            <span class="block text-xs text-body-subtle">Método pour-over en cada sucursal</span>
+          </span>
+        </figcaption>
+      </figure>
+    </div>
+    <div>
+      <p class="text-xs font-semibold tracking-[0.25em] text-kraft-700 uppercase">Nuestra historia</p>
+      <h2 class="mt-2 font-display text-3xl font-extrabold text-heading md:text-4xl">¿Por qué “Ichi”?</h2>
+      <p class="mt-5 leading-relaxed text-body">
+        <b class="text-heading">一 (ichi)</b> significa <i>uno</i> en japonés. Es el trazo más simple de la escritura japonesa: una sola pincelada.
+        Así queremos el café: sin adornos, bien hecho, y una taza a la vez.
+      </p>
+      <p class="mt-4 leading-relaxed text-body">
+        Nos inspiran los <i>kissaten</i>, las cafeterías de barrio de Tokio donde el barista prepara cada taza frente a ti.
+        En León le sumamos lo que hoy se necesita: pedir desde el celular, saber qué hay antes de llegar y recoger sin hacer fila.
+      </p>
+      <ol class="mt-8 space-y-4 border-l-2 border-kraft-200 pl-6">
+        <li class="relative">
+          <span class="absolute top-1 -left-[31px] h-3 w-3 rounded-full bg-kraft"></span>
+          <p class="text-sm font-semibold text-heading">2024 · Centro Histórico</p>
+          <p class="text-sm text-body">La primera barra, a unos pasos de la Plaza Principal.</p>
+        </li>
+        <li class="relative">
+          <span class="absolute top-1 -left-[31px] h-3 w-3 rounded-full bg-kraft"></span>
+          <p class="text-sm font-semibold text-heading">2025 · Campestre</p>
+          <p class="text-sm text-body">Más espacio, más matcha y la primera ruta de entregas.</p>
+        </li>
+        <li class="relative">
+          <span class="absolute top-1 -left-[31px] h-3 w-3 rounded-full bg-brand ring-4 ring-brand-softer"></span>
+          <p class="text-sm font-semibold text-heading">2026 · Plaza Mayor y la app</p>
+          <p class="text-sm text-body">Tres sucursales y una app para pedir sin fila, que funciona hasta sin internet.</p>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FAVORITOS ===================== -->
+<section class="mx-auto max-w-7xl px-4 py-16 md:py-20">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-xs font-semibold tracking-[0.25em] text-kraft-700 uppercase">Los favoritos</p>
+      <h2 class="mt-2 font-display text-3xl font-extrabold text-heading md:text-4xl">Lo que más se pide</h2>
+    </div>
+    <a routerLink="/catalogo" class="btn-secundario">Ver el menú completo →</a>
+  </div>
+  <div class="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+    @for (p of favoritos(); track p.id; let i = $index) {
+      <a routerLink="/catalogo" class="group relative overflow-hidden rounded-base border border-default bg-neutral-primary-soft shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="relative aspect-square bg-kraft-50">
+          <img [src]="p.imagen_url | imagen" [alt]="p.nombre" loading="lazy" class="relative h-full w-full object-contain p-5 transition duration-300 group-hover:scale-105" />
+          <span class="absolute top-2 left-2 grid h-8 w-8 place-items-center rounded-full bg-white font-display text-sm font-bold text-fg-brand shadow-sm">{{ i + 1 }}</span>
+        </div>
+        <div class="p-4">
+          <p class="text-[11px] font-medium tracking-wider text-kraft-700 uppercase">{{ p.categoria }}</p>
+          <p class="mt-1 font-display text-base font-semibold text-heading sm:text-lg">{{ p.nombre }}</p>
+          <p class="mt-1 font-bold text-heading">{{ p.precio_vigente | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</p>
+        </div>
+      </a>
+    }
+  </div>
+</section>
+
+<!-- ===================== POR QUÉ PEDIR EN LA APP ===================== -->
+<section class="bg-kraft-50">
+  <div class="mx-auto max-w-7xl px-4 py-16 md:py-20">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="text-xs font-semibold tracking-[0.25em] text-kraft-700 uppercase">Pedir es fácil</p>
+      <h2 class="mt-2 font-display text-3xl font-extrabold text-heading md:text-4xl">Pensada para que no esperes</h2>
+    </div>
+    <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="text-center">
+        <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand text-white shadow-sm">
+          <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M4 9h16l-1 11H5L4 9Zm4 0V7a4 4 0 0 1 8 0v2"/></svg>
+        </span>
+        <h3 class="mt-4 font-semibold text-heading">Recoge sin fila</h3>
+        <p class="mt-1 text-sm text-body">Pagas en línea y pasas por él en unos 15 minutos.</p>
+      </div>
+      <div class="text-center">
+        <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-kraft-500 text-white shadow-sm">
+          <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/></svg>
+        </span>
+        <h3 class="mt-4 font-semibold text-heading">Sabes qué hay</h3>
+        <p class="mt-1 text-sm text-body">El menú muestra lo disponible en tu sucursal, antes de pagar.</p>
+      </div>
+      <div class="text-center">
+        <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-matcha text-white shadow-sm">
+          <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M3 16V6h11v10M14 9h4l3 4v3h-7M7.5 18.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm11 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z"/></svg>
+        </span>
+        <h3 class="mt-4 font-semibold text-heading">Envío justo</h3>
+        <p class="mt-1 text-sm text-body">Te lo lleva la sucursal más cercana y pagas según la distancia.</p>
+      </div>
+      <div class="text-center">
+        <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-kraft-600 text-white shadow-sm">
+          <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 15h2"/></svg>
+        </span>
+        <h3 class="mt-4 font-semibold text-heading">Instálala</h3>
+        <p class="mt-1 text-sm text-body">Funciona como app y abre aunque no tengas internet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SUCURSALES ===================== -->
+<section class="mx-auto max-w-7xl px-4 py-16 md:py-20">
+  <p class="text-xs font-semibold tracking-[0.25em] text-kraft-700 uppercase">Dónde estamos</p>
+  <h2 class="mt-2 font-display text-3xl font-extrabold text-heading md:text-4xl">Tres barras en León</h2>
+  <div class="mt-8 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
+    @if (suc.sucursales().length) {
+      <app-mapa [sucursales]="suc.sucursales()" [soloLectura]="true" alto="h-72 lg:h-full lg:min-h-96" />
+    }
+    <div class="space-y-3">
+      @for (s of suc.sucursales(); track s.id) {
+        <div class="tarjeta flex items-start gap-4 p-4">
+          <svg class="mt-0.5 h-9 w-9 shrink-0 -rotate-3" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="7" fill="#D9381E"/><path d="M9.5 21.6c4.6-1.9 12.2-2.9 19.3-2.2 1.4.1 2.3.8 1.6 1.7-.5.6-1.4.7-2.4.6-6.1-.4-12 .1-17.4 1.2-1.6.3-2.4-.6-1.1-1.3Z" fill="#F7F5F0"/></svg>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="font-semibold text-heading">{{ s.nombre.replace('Ichi Coffee ', '') }}</p>
+              <span class="chip" [class]="s.abierta_ahora ? 'bg-success-soft text-fg-success-strong' : 'bg-danger-soft text-fg-danger'">{{ s.abierta_ahora ? 'Abierta' : 'Cerrada' }}</span>
+            </div>
+            <p class="text-sm text-body">{{ s.direccion }}</p>
+            <p class="mt-1 text-xs text-body-subtle">{{ s.hora_apertura }} – {{ s.hora_cierre }} · Tel. {{ s.telefono }}</p>
+          </div>
+          <button type="button" (click)="pedirEn(s.id)" class="btn-secundario shrink-0 !px-3 !py-2 text-xs">Pedir aquí</button>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ===================== RESEÑAS ===================== -->
+@if (destacadas().length) {
+  <section class="border-t border-default bg-neutral-primary-soft">
+    <div class="mx-auto max-w-7xl px-4 py-16 md:py-20">
+      <p class="text-xs font-semibold tracking-[0.25em] text-kraft-700 uppercase">Opiniones</p>
+      <h2 class="mt-2 font-display text-3xl font-extrabold text-heading md:text-4xl">Lo que dicen nuestros clientes</h2>
+      <div class="mt-8 grid gap-4 md:grid-cols-3">
+        @for (r of destacadas(); track r.id) {
+          <figure class="relative rounded-base border border-default bg-washi p-6">
+            <span class="absolute top-2 right-4 font-display text-6xl text-kraft-200" aria-hidden="true">“</span>
+            <div class="flex text-fg-yellow" [attr.aria-label]="r.calificacion + ' de 5 estrellas'">
+              @for (n of [1, 2, 3, 4, 5]; track n) {
+                <svg class="h-4 w-4" [class.text-neutral-quaternary]="n > r.calificacion" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
+              }
+            </div>
+            <blockquote class="mt-3 text-heading">{{ r.comentario }}</blockquote>
+            <figcaption class="mt-4 text-sm text-body-subtle"><b class="text-body">{{ nombreCorto(r.cliente) }}</b> · {{ r.producto }}</figcaption>
+          </figure>
+        }
+      </div>
+    </div>
+  </section>
+}
+
+<!-- ===================== LLAMADA FINAL ===================== -->
+<section class="relative -mb-16 overflow-hidden bg-brand text-white">
+  <!-- Toque japonés de fondo: "irasshaimase" (bienvenido), decorativo y muy tenue -->
+  <span class="pointer-events-none absolute top-1/2 right-6 hidden -translate-y-1/2 font-display text-5xl font-extrabold tracking-[0.3em] text-white/10 select-none [writing-mode:vertical-rl] xl:block" aria-hidden="true">いらっしゃいませ</span>
+  <div class="relative mx-auto flex max-w-7xl flex-col items-start gap-6 px-4 py-14 md:flex-row md:items-center md:justify-between">
+    <div>
+      <p class="text-sm font-medium tracking-[0.2em] text-shu-100 uppercase">¡Bienvenido!</p>
+      <h2 class="mt-1 font-display text-3xl font-extrabold md:text-4xl">Tu primera taza te espera.</h2>
+      <p class="mt-2 text-shu-100">Elige, paga y recoge sin fila en cualquiera de nuestras tres sucursales.</p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <a routerLink="/catalogo" class="rounded-base bg-washi px-6 py-3 font-medium text-sumi shadow-sm hover:bg-white">Ver el menú</a>
+      <app-instalar-app variante="banner" />
+    </div>
+  </div>
+</section>

@@ -1,0 +1,336 @@
+/* ======================================================================
+   ICHI COFFEE · 一杯ずつ (una taza a la vez)
+   Tailwind 4 + Flowbite 4. Los componentes son los de flowbite.com (botones,
+   inputs, badges, tablas, modales, tabs, etc.) y aquí solo cambiamos sus
+   variables de color para que todos tomen la paleta japonesa:
+     washi  #F7F5F0  papel japonés (fondo)
+     sumi   #1C1C1E  tinta china (texto y admin)
+     kraft  #D4B895  papel kraft / hojicha (acentos cálidos)
+     matcha #6B8E55  éxito, disponible
+     shu    #D9381E  bermellón de los torii y del sello hanko (llamadas a la acción)
+   Fuentes instaladas con npm (no Google Fonts) para que la PWA funcione sin internet.
+   ====================================================================== */
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/shippori-mincho/600.css";
+@import "@fontsource/shippori-mincho/800.css";
+@import "leaflet/dist/leaflet.css";
+@import "tailwindcss";
+@import "flowbite/src/themes/default";
+@plugin "flowbite/plugin";
+@source "../node_modules/flowbite";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Shippori Mincho", "Yu Mincho", serif;   /* títulos con sabor japonés */
+
+  /* ---------- Paleta Ichi Coffee ---------- */
+  --color-washi: #F7F5F0;
+
+  --color-sumi: #1C1C1E;
+  --color-sumi-50: #F4F3F1;
+  --color-sumi-100: #E9E7E3;
+  --color-sumi-200: #DAD7D0;
+  --color-sumi-300: #BFBCB4;
+  --color-sumi-400: #9A9892;
+  --color-sumi-500: #737278;
+  --color-sumi-600: #56555B;
+  --color-sumi-700: #3B3B3F;
+  --color-sumi-800: #2A2A2D;
+  --color-sumi-900: #1C1C1E;
+
+  --color-kraft: #D4B895;
+  --color-kraft-50: #FBF8F3;
+  --color-kraft-100: #F4ECDF;
+  --color-kraft-200: #EADBC4;
+  --color-kraft-300: #DFC9AA;
+  --color-kraft-400: #D4B895;
+  --color-kraft-500: #C19E72;
+  --color-kraft-600: #A78155;
+  --color-kraft-700: #866545;
+  --color-kraft-800: #634B35;
+
+  --color-matcha: #6B8E55;
+  --color-matcha-50: #F2F6EF;
+  --color-matcha-100: #E1EBDA;
+  --color-matcha-200: #C5D7B7;
+  --color-matcha-300: #A2BE8D;
+  --color-matcha-400: #84A56D;
+  --color-matcha-500: #6B8E55;
+  --color-matcha-600: #577545;
+  --color-matcha-700: #455D38;
+
+  --color-shu: #D9381E;
+  --color-shu-50: #FDF1EE;
+  --color-shu-100: #FBDDD6;
+  --color-shu-200: #F6B9AB;
+  --color-shu-300: #EF8C76;
+  --color-shu-400: #E65E45;
+  --color-shu-500: #D9381E;
+  --color-shu-600: #B92E18;
+  --color-shu-700: #962614;
+
+  /* ---------- Variables de Flowbite 4 con la paleta ---------- */
+  --radius-base: 10px;
+  --color-body: #56555B;
+  --color-body-subtle: #737278;
+  --color-heading: #1C1C1E;
+  --color-fg-brand-subtle: #F6B9AB;
+  --color-fg-brand: #B92E18;
+  --color-fg-brand-strong: #962614;
+  --color-fg-success: #577545;
+  --color-fg-success-strong: #455D38;
+  --color-fg-danger: #B92E18;
+  --color-fg-danger-strong: #962614;
+  --color-fg-warning-subtle: #C9821B;
+  --color-fg-warning: #8A520C;
+  --color-fg-yellow: #E0A526;
+
+  --color-neutral-primary-soft: #FFFFFF;
+  --color-neutral-primary: #FFFFFF;
+  --color-neutral-primary-medium: #FFFFFF;
+  --color-neutral-primary-strong: #FFFFFF;
+  --color-neutral-secondary-soft: #F7F5F0;
+  --color-neutral-secondary: #F2EFE8;
+  --color-neutral-secondary-medium: #F7F5F0;
+  --color-neutral-secondary-strong: #EEEAE2;
+  --color-neutral-secondary-strongest: #E8E4DB;
+  --color-neutral-tertiary-soft: #EFECE5;
+  --color-neutral-tertiary: #EAE6DE;
+  --color-neutral-tertiary-medium: #E4E0D7;
+  --color-neutral-quaternary: #DAD7D0;
+  --color-neutral-quaternary-medium: #D0CCC3;
+  --color-gray: #BFBCB4;
+
+  --color-brand-softer: #FDF1EE;
+  --color-brand-soft: #FBDDD6;
+  --color-brand: #D9381E;
+  --color-brand-medium: #F6B9AB;
+  --color-brand-strong: #B92E18;
+
+  --color-success-soft: #F2F6EF;
+  --color-success: #6B8E55;
+  --color-success-medium: #E1EBDA;
+  --color-success-strong: #577545;
+  --color-danger-soft: #FDF1EE;
+  --color-danger: #B92E18;
+  --color-danger-medium: #FBDDD6;
+  --color-danger-strong: #962614;
+  --color-warning-soft: #FDF5E7;
+  --color-warning: #D9901A;
+  --color-warning-medium: #FAE6C3;
+  --color-warning-strong: #A5650F;
+  --color-dark-soft: #2A2A2D;
+  --color-dark: #1C1C1E;
+  --color-dark-strong: #000000;
+  --color-disabled: #E9E7E3;
+
+  --color-muted: #F7F5F0;
+  --color-light-subtle: #EFECE5;
+  --color-light: #EFECE5;
+  --color-light-medium: #EAE6DE;
+  --color-default-subtle: #EEEBE4;
+  --color-default: #E6E2DA;
+  --color-default-medium: #DAD6CD;
+  --color-default-strong: #C9C5BB;
+  --color-success-subtle: #C5D7B7;
+  --color-danger-subtle: #F6B9AB;
+  --color-warning-subtle: #F3D49B;
+  --color-brand-subtle: #F6B9AB;
+  --color-brand-light: #E65E45;
+  --color-dark-subtle: #2A2A2D;
+  --color-dark-backdrop: #1C1C1E;
+}
+
+/* =====================================================================
+   PANEL ADMINISTRATIVO (Admin, Gerente, Barista)
+   Paleta de dashboard clásica de Flowbite: grises fríos, azul como color
+   principal y verde / ámbar / rojo solo para estados. Nada de café.
+   Las pantallas del admin usan clases como text-sumi-500 o bg-kraft-100;
+   aquí esas escalas se re-asignan, así que TODO el panel cambia de paleta
+   sin tocar cada pantalla:
+     sumi   → gris (texto y bordes)      kraft → azul (acentos)
+     washi  → gris muy claro (fondo)     matcha → verde · shu → rojo
+   ===================================================================== */
+.tema-admin {
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;   /* títulos limpios, sin serif */
+
+  --color-washi: #F9FAFB;
+  --color-sumi: #111827;
+  --color-sumi-50: #F9FAFB;
+  --color-sumi-100: #F3F4F6;
+  --color-sumi-200: #E5E7EB;
+  --color-sumi-300: #D1D5DB;
+  --color-sumi-400: #9CA3AF;
+  --color-sumi-500: #6B7280;
+  --color-sumi-600: #4B5563;
+  --color-sumi-700: #374151;
+  --color-sumi-800: #1F2937;
+  --color-sumi-900: #111827;
+
+  --color-kraft: #3B82F6;
+  --color-kraft-50: #EFF6FF;
+  --color-kraft-100: #DBEAFE;
+  --color-kraft-200: #BFDBFE;
+  --color-kraft-300: #93C5FD;
+  --color-kraft-400: #60A5FA;
+  --color-kraft-500: #3B82F6;
+  --color-kraft-600: #2563EB;
+  --color-kraft-700: #1D4ED8;
+  --color-kraft-800: #1E40AF;
+
+  --color-matcha: #16A34A;
+  --color-matcha-50: #F0FDF4;
+  --color-matcha-100: #DCFCE7;
+  --color-matcha-200: #BBF7D0;
+  --color-matcha-300: #86EFAC;
+  --color-matcha-400: #4ADE80;
+  --color-matcha-500: #22C55E;
+  --color-matcha-600: #16A34A;
+  --color-matcha-700: #15803D;
+
+  --color-shu: #DC2626;
+  --color-shu-50: #FEF2F2;
+  --color-shu-100: #FEE2E2;
+  --color-shu-200: #FECACA;
+  --color-shu-300: #FCA5A5;
+  --color-shu-400: #F87171;
+  --color-shu-500: #EF4444;
+  --color-shu-600: #DC2626;
+  --color-shu-700: #B91C1C;
+
+  /* Variables de Flowbite (valores de su tema por defecto) */
+  --color-body: #4B5563;
+  --color-body-subtle: #6B7280;
+  --color-heading: #111827;
+  --color-brand-softer: #EFF6FF;
+  --color-brand-soft: #DBEAFE;
+  --color-brand: #1D4ED8;
+  --color-brand-medium: #BFDBFE;
+  --color-brand-strong: #1E40AF;
+  --color-brand-subtle: #93C5FD;
+  --color-brand-light: #3B82F6;
+  --color-fg-brand-subtle: #93C5FD;
+  --color-fg-brand: #1D4ED8;
+  --color-fg-brand-strong: #1E40AF;
+  --color-fg-success: #15803D;
+  --color-fg-success-strong: #166534;
+  --color-fg-danger: #DC2626;
+  --color-fg-danger-strong: #B91C1C;
+  --color-fg-warning: #B45309;
+  --color-fg-warning-subtle: #F59E0B;
+
+  --color-neutral-secondary-soft: #F9FAFB;
+  --color-neutral-secondary: #F3F4F6;
+  --color-neutral-secondary-medium: #F9FAFB;
+  --color-neutral-secondary-strong: #F3F4F6;
+  --color-neutral-secondary-strongest: #E5E7EB;
+  --color-neutral-tertiary-soft: #F3F4F6;
+  --color-neutral-tertiary: #F3F4F6;
+  --color-neutral-tertiary-medium: #E5E7EB;
+  --color-neutral-quaternary: #E5E7EB;
+  --color-neutral-quaternary-medium: #D1D5DB;
+  --color-gray: #D1D5DB;
+
+  --color-success-soft: #F0FDF4;
+  --color-success: #16A34A;
+  --color-success-medium: #DCFCE7;
+  --color-success-strong: #15803D;
+  --color-success-subtle: #BBF7D0;
+  --color-danger-soft: #FEF2F2;
+  --color-danger: #DC2626;
+  --color-danger-medium: #FEE2E2;
+  --color-danger-strong: #B91C1C;
+  --color-danger-subtle: #FECACA;
+  --color-warning-soft: #FFFBEB;
+  --color-warning: #F59E0B;
+  --color-warning-medium: #FEF3C7;
+  --color-warning-strong: #B45309;
+  --color-warning-subtle: #FDE68A;
+
+  --color-muted: #F9FAFB;
+  --color-light-subtle: #F3F4F6;
+  --color-light: #F3F4F6;
+  --color-light-medium: #E5E7EB;
+  --color-default-subtle: #F3F4F6;
+  --color-default: #E5E7EB;
+  --color-default-medium: #D1D5DB;
+  --color-default-strong: #9CA3AF;
+  --color-dark-soft: #1F2937;
+  --color-dark: #111827;
+  --color-dark-backdrop: #111827;
+  --color-disabled: #F3F4F6;
+}
+
+/* Clases cortas que usan las pantallas del admin: por dentro son las de Flowbite */
+@layer components {
+  .btn-primario {
+    @apply inline-flex items-center justify-center gap-2 rounded-base border border-transparent bg-brand px-4 py-2.5 text-sm leading-5 font-medium text-white shadow-xs hover:bg-brand-strong focus:ring-4 focus:ring-brand-medium focus:outline-none disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-secundario {
+    @apply inline-flex items-center justify-center gap-2 rounded-base border border-default-medium bg-neutral-secondary-medium px-4 py-2.5 text-sm leading-5 font-medium text-body shadow-xs hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-4 focus:ring-neutral-tertiary focus:outline-none disabled:opacity-50;
+  }
+  .btn-peligro {
+    @apply inline-flex items-center justify-center gap-2 rounded-base border border-transparent bg-danger px-4 py-2.5 text-sm leading-5 font-medium text-white shadow-xs hover:bg-danger-strong focus:ring-4 focus:ring-danger-medium focus:outline-none disabled:opacity-50;
+  }
+  .campo {
+    @apply block w-full rounded-base border border-default-medium bg-neutral-secondary-medium px-3 py-2.5 text-sm text-heading shadow-xs placeholder:text-body-subtle focus:border-brand focus:ring-brand;
+  }
+  .etiqueta {
+    @apply mb-2 block text-sm font-medium text-heading;
+  }
+  .tarjeta {
+    @apply rounded-base border border-default bg-neutral-primary-soft shadow-xs;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-xs font-medium;
+  }
+  .tabla {
+    @apply w-full text-left text-sm text-body rtl:text-right;
+  }
+  .tabla thead {
+    @apply border-b border-default bg-neutral-secondary-soft text-sm text-body;
+  }
+  .tabla th {
+    @apply px-6 py-3 font-medium;
+  }
+  .tabla td {
+    @apply px-6 py-4;
+  }
+  .tabla tbody tr {
+    @apply border-b border-default bg-neutral-primary-soft last:border-0 hover:bg-neutral-secondary-soft;
+  }
+  .pestana {
+    @apply inline-block rounded-t-base border-b-2 border-transparent p-4 text-sm font-medium text-body hover:border-default-strong hover:text-heading;
+  }
+  .pestana-activa {
+    @apply border-brand text-fg-brand;
+  }
+}
+
+/* ---------- Motivos japoneses ---------- */
+/* Seigaiha (青海波): olas del mar en abanico. SVG en línea, no pesa nada. */
+.seigaiha {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cg fill='%23F7F5F0' stroke='%23D4B895' stroke-width='1.2'%3E%3Cg id='a'%3E%3Ccircle r='22'/%3E%3Ccircle r='16'/%3E%3Ccircle r='10'/%3E%3Ccircle r='4'/%3E%3C/g%3E%3Cuse href='%23a' x='48'/%3E%3Cuse href='%23a' x='24' y='12'/%3E%3Cuse href='%23a' y='24'/%3E%3Cuse href='%23a' x='48' y='24'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 48px 24px;
+}
+.seigaiha-oscuro {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cg fill='%231C1C1E' stroke='%233B3B3F' stroke-width='1.2'%3E%3Cg id='a'%3E%3Ccircle r='22'/%3E%3Ccircle r='16'/%3E%3Ccircle r='10'/%3E%3Ccircle r='4'/%3E%3C/g%3E%3Cuse href='%23a' x='48'/%3E%3Cuse href='%23a' x='24' y='12'/%3E%3Cuse href='%23a' y='24'/%3E%3Cuse href='%23a' x='48' y='24'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 48px 24px;
+}
+/* Texto vertical, como en los letreros japoneses */
+.vertical {
+  writing-mode: vertical-rl;
+}
+
+html, body { height: 100%; }
+body { background-color: var(--color-washi); }
+
+/* Mapa (Leaflet) dentro de los modales */
+.leaflet-container { font-family: var(--font-sans); z-index: 0; }
+
+/* Los select de Flowbite necesitan espacio para la flecha */
+select.campo { padding-right: 2.25rem; }

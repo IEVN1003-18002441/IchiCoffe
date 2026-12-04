@@ -1,0 +1,197 @@
+<div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+  <div>
+    <h1 class="text-2xl font-bold">Productos</h1>
+    <p class="text-sm text-sumi-500">Menú, categorías y reseñas de los clientes.</p>
+  </div>
+  @if (pestana() === 'productos') { <button class="btn-primario" (click)="nuevoProducto()">+ Nuevo producto</button> }
+  @if (pestana() === 'categorias') { <button class="btn-primario" (click)="nuevaCategoria()">+ Nueva categoría</button> }
+</div>
+
+<div class="mt-4 flex border-b border-sumi-200">
+  <button class="pestana" [class.pestana-activa]="pestana() === 'productos'" (click)="pestana.set('productos')">Productos ({{ productos().length }})</button>
+  <button class="pestana" [class.pestana-activa]="pestana() === 'categorias'" (click)="pestana.set('categorias')">Categorías</button>
+  <button class="pestana" [class.pestana-activa]="pestana() === 'resenas'" (click)="pestana.set('resenas')">
+    Reseñas @if (sinResponder()) { <span class="chip ml-1 bg-shu text-white">{{ sinResponder() }}</span> }
+  </button>
+</div>
+
+<!-- ============ PRODUCTOS: galería con foto ============ -->
+@if (pestana() === 'productos') {
+  <div class="mt-4 flex flex-wrap items-center gap-2">
+    <input [(ngModel)]="listFilter" type="search" class="campo md:!w-72" placeholder="Buscar producto…" />
+    <button (click)="categoriaFiltro = null" class="rounded-full px-3 py-1.5 text-xs font-medium" [class]="!categoriaFiltro ? 'bg-brand text-white' : 'bg-kraft-100'">Todas</button>
+    @for (c of categorias(); track c.id) {
+      <button (click)="categoriaFiltro = c.id!" class="rounded-full px-3 py-1.5 text-xs font-medium" [class]="categoriaFiltro === c.id ? 'bg-brand text-white' : 'bg-kraft-100'">{{ c.nombre }}</button>
+    }
+  </div>
+  <div class="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+    @for (p of visibles(); track p.id) {
+      <article class="tarjeta flex flex-col overflow-hidden" [class.opacity-50]="!p.activo">
+        <div class="relative">
+          <img [src]="p.imagen_url | imagen" [alt]="p.nombre" class="aspect-[4/3] w-full bg-kraft-50 object-contain p-3" />
+          <span class="chip absolute left-2 top-2" [class]="p.tipo === 'PREPARADO' ? 'bg-brand text-white' : 'bg-white text-sumi'">
+            {{ p.tipo === 'PREPARADO' ? 'Preparado' : 'Reventa' }}
+          </span>
+          @if (enPromo(p)) { <span class="chip absolute right-2 top-2 bg-shu text-white">Promo</span> }
+        </div>
+        <div class="flex flex-1 flex-col p-3">
+          <p class="text-[11px] font-semibold uppercase text-kraft">{{ p.categoria }}</p>
+          <p class="font-bold leading-snug">{{ p.nombre }}</p>
+          <p class="mt-1 text-sm">
+            @if (enPromo(p)) {
+              <b class="text-matcha">{{ p.precio_promo | currency: 'MXN' : 'symbol-narrow' }}</b>
+              <span class="ml-1 text-xs text-sumi-500 line-through">{{ p.precio | currency: 'MXN' : 'symbol-narrow' }}</span>
+            } @else {
+              <b>{{ p.precio | currency: 'MXN' : 'symbol-narrow' }}</b>
+            }
+            @if (p.costo) { <span class="block text-xs text-sumi-500">Costo {{ p.costo | currency: 'MXN' : 'symbol-narrow' }}</span> }
+          </p>
+          <div class="mt-auto flex gap-3 pt-3 text-xs font-semibold">
+            <button class="text-sumi-700 hover:underline" (click)="editarProducto(p)">Editar</button>
+            <button class="hover:underline" [class]="p.activo ? 'text-shu' : 'text-matcha'" (click)="cambiarEstado(p)">{{ p.activo ? 'Desactivar' : 'Activar' }}</button>
+          </div>
+        </div>
+      </article>
+    } @empty {
+      <p class="col-span-full py-8 text-center text-sumi-500">No hay productos con ese filtro</p>
+    }
+  </div>
+}
+
+<!-- ============ CATEGORÍAS ============ -->
+@if (pestana() === 'categorias') {
+  <div class="tarjeta mt-4 overflow-x-auto">
+    <table class="tabla">
+      <thead><tr><th>Orden</th><th>Categoría</th><th>Descripción</th><th>Productos</th><th>Estado</th><th class="text-right">Acciones</th></tr></thead>
+      <tbody>
+        @for (c of categorias(); track c.id) {
+          <tr [class.opacity-50]="!c.activo">
+            <td><span class="flex h-7 w-7 items-center justify-center rounded-md bg-kraft-100 text-xs font-bold">{{ c.orden }}</span></td>
+            <td class="font-semibold text-sumi">{{ c.nombre }}</td>
+            <td class="max-w-xs text-xs">{{ c.descripcion }}</td>
+            <td>{{ c.productos }}</td>
+            <td><span class="chip" [class]="c.activo ? 'bg-matcha/10 text-matcha' : 'bg-sumi-200 text-sumi-500'">{{ c.activo ? 'Visible' : 'Oculta' }}</span></td>
+            <td class="whitespace-nowrap text-right">
+              <button class="mr-3 font-semibold text-sumi-700 hover:underline" (click)="editarCategoria(c)">Editar</button>
+              <button class="font-semibold hover:underline" [class]="c.activo ? 'text-shu' : 'text-matcha'" (click)="estadoCategoria(c)">{{ c.activo ? 'Ocultar' : 'Mostrar' }}</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<!-- ============ RESEÑAS: moderación ============ -->
+@if (pestana() === 'resenas') {
+  <div class="mt-4 space-y-3">
+    @for (r of resenas(); track r.id) {
+      <div class="tarjeta p-4" [class.bg-sumi-50]="!r.visible">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p class="font-semibold">{{ r.producto }} <span class="ml-1 text-amber-500">{{ estrellas(r.calificacion) }}</span></p>
+            <p class="text-xs text-sumi-500">{{ r.cliente }} · {{ r.folio }} · {{ r.creado_en | date: 'd MMM y' }}</p>
+          </div>
+          <button class="chip cursor-pointer" [class]="r.visible ? 'bg-matcha/10 text-matcha' : 'bg-shu/10 text-shu'" (click)="alternarVisible(r)">
+            {{ r.visible ? 'Visible · ocultar' : 'Oculta · mostrar' }}
+          </button>
+        </div>
+        <p class="mt-2 text-sm">{{ r.comentario }}</p>
+        @if (r.respuesta) {
+          <p class="mt-2 border-l-2 border-sumi-700 pl-2 text-sm text-sumi-700"><b>Respuesta:</b> {{ r.respuesta }}</p>
+        } @else if (r.visible) {
+          <div class="mt-3 flex gap-2">
+            <input [(ngModel)]="respuestas[r.id]" class="campo" placeholder="Escribe la respuesta oficial de Ichi Coffee…" />
+            <button class="btn-primario shrink-0" (click)="responder(r)">Responder</button>
+          </div>
+        }
+      </div>
+    } @empty {
+      <p class="py-8 text-center text-sumi-500">Aún no hay reseñas</p>
+    }
+  </div>
+}
+
+@if (modalProducto()) {
+  <app-modal [titulo]="editandoId ? 'Editar producto' : 'Nuevo producto'" ancho="sm:max-w-2xl" (cerrar)="modalProducto.set(false)">
+    <form [formGroup]="formProducto" (ngSubmit)="guardarProducto()" class="grid gap-3 sm:grid-cols-2">
+      <div>
+        <label class="etiqueta">Tipo *</label>
+        <select formControlName="tipo" class="campo">
+          <option value="PREPARADO">Preparado (descuenta insumos por receta)</option>
+          <option value="REVENTA">Reventa (descuenta piezas)</option>
+        </select>
+      </div>
+      <div>
+        <label class="etiqueta">Categoría *</label>
+        <select formControlName="categoria_id" class="campo">
+          @for (c of categorias(); track c.id) { <option [ngValue]="c.id">{{ c.nombre }}</option> }
+        </select>
+      </div>
+      <div class="sm:col-span-2"><label class="etiqueta">Nombre *</label><input formControlName="nombre" class="campo" placeholder="Ej. Latte 16 oz" /></div>
+      <div class="sm:col-span-2"><label class="etiqueta">Descripción</label><textarea formControlName="descripcion" rows="2" class="campo"></textarea></div>
+      <div><label class="etiqueta">Precio (MXN) *</label><input type="number" min="1" step="0.5" formControlName="precio" class="campo" /></div>
+      @if (formProducto.getRawValue().tipo === 'REVENTA') {
+        <div><label class="etiqueta">Costo de compra (MXN)</label><input type="number" min="0" step="0.5" formControlName="costo" class="campo" /></div>
+        @if (!editandoId) {
+          <div><label class="etiqueta">Stock mínimo por sucursal</label><input type="number" min="0" formControlName="stock_minimo" class="campo" /></div>
+        }
+      }
+      <div class="rounded-xl bg-kraft-100/50 p-3 sm:col-span-2">
+        <p class="text-xs font-bold text-sumi">Promoción (opcional)</p>
+        <div class="mt-2 grid gap-3 sm:grid-cols-2">
+          <div><label class="etiqueta">Precio de promoción</label><input type="number" min="1" step="0.5" formControlName="precio_promo" class="campo" /></div>
+          <div><label class="etiqueta">Vigente hasta</label><input type="datetime-local" formControlName="promo_fin" class="campo" /></div>
+        </div>
+      </div>
+      <div class="sm:col-span-2">
+        <label class="etiqueta">Foto del producto</label>
+        <div class="flex flex-col gap-4 sm:flex-row">
+          <div class="relative h-36 w-full shrink-0 overflow-hidden rounded-base bg-kraft-50 sm:w-36">
+            <img [src]="vistaPrevia() || (formProducto.value.imagen_url | imagen)" alt="Vista previa" class="h-full w-full object-contain p-2" />
+            @if (vistaPrevia()) {
+              <span class="absolute top-2 left-2 chip bg-sumi text-washi">Nueva</span>
+              <button type="button" (click)="quitarFoto()" class="absolute top-2 right-2 grid h-6 w-6 place-items-center rounded-full bg-neutral-primary-soft text-xs text-heading shadow" aria-label="Quitar foto">✕</button>
+            }
+          </div>
+          <!-- Dropzone de Flowbite -->
+          <label for="foto" class="flex h-36 flex-1 cursor-pointer flex-col items-center justify-center rounded-base border-2 border-dashed border-default-strong bg-neutral-secondary-medium px-4 text-center hover:bg-neutral-tertiary-medium">
+            <svg class="mb-2 h-7 w-7 text-body" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M12 15V4m0 0L8 8m4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+            <p class="text-sm text-heading"><b>Haz clic para subir</b> o arrastra la foto</p>
+            <p class="mt-1 text-xs text-body-subtle">JPG, PNG, GIF, BMP, WEBP, AVIF… hasta 10 MB. Se convierte a <b>WebP</b> de 800 px.</p>
+            <input id="foto" type="file" accept="image/*" class="hidden" (change)="elegirFoto($event)" />
+          </label>
+        </div>
+        <details class="mt-3 text-sm">
+          <summary class="cursor-pointer text-body hover:text-heading">O usa una ilustración de ejemplo</summary>
+          <div class="mt-2 flex flex-wrap gap-2">
+            @for (img of imagenes; track img) {
+              <button type="button" (click)="usarEjemplo(img)" class="overflow-hidden rounded-sm border-2 bg-kraft-50"
+                      [class]="!vistaPrevia() && formProducto.value.imagen_url === img ? 'border-sumi' : 'border-transparent'">
+                <img [src]="img" alt="" class="h-12 w-14 object-contain p-1" />
+              </button>
+            }
+          </div>
+        </details>
+      </div>
+      <div class="flex justify-end gap-2 border-t border-sumi-200 pt-4 sm:col-span-2">
+        <button type="button" class="btn-secundario" (click)="modalProducto.set(false)">Cancelar</button>
+        <button type="submit" class="btn-primario">Guardar</button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (modalCategoria()) {
+  <app-modal [titulo]="editandoId ? 'Editar categoría' : 'Nueva categoría'" (cerrar)="modalCategoria.set(false)">
+    <form [formGroup]="formCategoria" (ngSubmit)="guardarCategoria()" class="grid gap-3 sm:grid-cols-3">
+      <div class="sm:col-span-2"><label class="etiqueta">Nombre *</label><input formControlName="nombre" class="campo" /></div>
+      <div><label class="etiqueta">Orden en la tienda</label><input type="number" min="1" formControlName="orden" class="campo" /></div>
+      <div class="sm:col-span-3"><label class="etiqueta">Descripción</label><textarea formControlName="descripcion" rows="2" class="campo"></textarea></div>
+      <div class="flex justify-end gap-2 border-t border-sumi-200 pt-4 sm:col-span-3">
+        <button type="button" class="btn-secundario" (click)="modalCategoria.set(false)">Cancelar</button>
+        <button type="submit" class="btn-primario">Guardar</button>
+      </div>
+    </form>
+  </app-modal>
+}

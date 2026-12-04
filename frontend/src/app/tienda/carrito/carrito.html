@@ -1,0 +1,252 @@
+<section class="mx-auto max-w-6xl px-4 py-8 md:py-12">
+
+  @if (confirmado(); as c) {
+    <!-- ============ PEDIDO CONFIRMADO ============ -->
+    <div class="relative mx-auto max-w-xl overflow-hidden rounded-base border border-default bg-neutral-primary-soft p-8 text-center shadow-sm md:p-12">
+      <div class="relative mx-auto grid h-20 w-20 place-items-center rounded-full bg-success-soft text-fg-success">
+        <svg class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+      </div>
+      <p class="relative mt-6 text-xs font-semibold tracking-[0.25em] text-kraft-700 uppercase">¡Gracias!</p>
+      <h1 class="relative mt-2 font-display text-3xl font-extrabold text-heading">¡Pedido confirmado!</h1>
+      <p class="relative mt-3 text-body">Tu folio es <b class="text-heading">{{ c.folio }}</b>. Lo prepara <b class="text-heading">{{ c.sucursal }}</b>.</p>
+      <div class="relative mt-6 grid grid-cols-2 gap-3 text-left">
+        <div class="rounded-base bg-neutral-secondary-soft p-4"><p class="text-xs text-body-subtle">Total</p><p class="text-xl font-bold text-heading">{{ c.total | currency: 'MXN' : 'symbol-narrow' }}</p></div>
+        <div class="rounded-base bg-neutral-secondary-soft p-4"><p class="text-xs text-body-subtle">{{ tipoEntrega() === 'PICKUP' ? 'Listo en' : 'Llega en' }}</p><p class="text-xl font-bold text-heading">~{{ c.minutos }} min</p></div>
+      </div>
+      <div class="relative mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <a routerLink="/mi-cuenta" class="btn-primario !px-6 !py-3">Seguir mi pedido</a>
+        <a routerLink="/catalogo" class="btn-secundario !px-6 !py-3">Volver al menú</a>
+      </div>
+    </div>
+
+  } @else if (!carrito.items().length) {
+    <!-- ============ CARRITO VACÍO ============ -->
+    <div class="mx-auto max-w-md py-16 text-center">
+      <svg class="mx-auto h-20 w-20 text-kraft-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V8Zm11 1h1.5a2.5 2.5 0 0 1 0 5H16M8 2v3m3-3v3m3-3v3"/></svg>
+      <h1 class="mt-4 font-display text-2xl font-extrabold text-heading">Tu carrito está vacío</h1>
+      <p class="mt-2 text-body">Agrega tu bebida favorita y la preparamos al momento.</p>
+      <a routerLink="/catalogo" class="btn-primario mt-6 !px-6 !py-3">Ver el menú</a>
+    </div>
+
+  } @else {
+    <!-- ============ CHECKOUT EN UNA PÁGINA ============ -->
+    <p class="text-xs font-semibold tracking-[0.25em] text-kraft-700 uppercase">Pagar</p>
+    <h1 class="mt-1 font-display text-3xl font-extrabold text-heading md:text-4xl">Finaliza tu pedido</h1>
+
+    <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+      <div class="min-w-0 space-y-6">
+
+        <!-- 1. Tu pedido -->
+        <div class="tarjeta p-5 md:p-6">
+          <h2 class="flex items-center gap-3 text-lg font-semibold text-heading">
+            <span class="grid h-8 w-8 place-items-center rounded-full bg-brand-soft text-sm font-bold text-fg-brand">1</span> Tu pedido
+          </h2>
+          <ul class="mt-4 divide-y divide-default">
+            @for (i of carrito.items(); track i.producto_id) {
+              <li class="flex items-center gap-3 py-3">
+                <img [src]="i.imagen_url | imagen" [alt]="i.nombre" class="h-16 w-16 shrink-0 rounded-base bg-kraft-50 object-contain p-1" />
+                <div class="min-w-0 flex-1">
+                  <p class="truncate font-medium text-heading">{{ i.nombre }}</p>
+                  <p class="text-sm text-body-subtle">{{ i.precio | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }} c/u</p>
+                  @if (disponibles()[i.producto_id] !== undefined && disponibles()[i.producto_id] < i.cantidad) {
+                    <p class="mt-0.5 text-xs font-medium text-fg-danger">
+                      {{ disponibles()[i.producto_id] ? 'Solo hay ' + disponibles()[i.producto_id] + ' en esta sucursal' : 'Agotado en esta sucursal' }}
+                    </p>
+                  }
+                </div>
+                <div class="flex items-center rounded-base border border-default-medium">
+                  <button type="button" (click)="carrito.cambiarCantidad(i.producto_id, i.cantidad - 1)" class="h-9 w-8 text-heading hover:bg-neutral-tertiary" aria-label="Menos">−</button>
+                  <span class="w-7 text-center text-sm font-medium text-heading">{{ i.cantidad }}</span>
+                  <button type="button" (click)="carrito.cambiarCantidad(i.producto_id, i.cantidad + 1)" class="h-9 w-8 text-heading hover:bg-neutral-tertiary" aria-label="Más">+</button>
+                </div>
+                <p class="hidden w-20 text-right font-semibold text-heading sm:block">{{ i.precio * i.cantidad | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</p>
+                <button type="button" (click)="carrito.quitar(i.producto_id)" class="rounded-base p-2 text-body-subtle hover:bg-danger-soft hover:text-fg-danger" aria-label="Quitar">
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M5 7h14m-9 4v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+                </button>
+              </li>
+            }
+          </ul>
+          <a routerLink="/catalogo" class="mt-2 inline-block text-sm font-medium text-fg-brand hover:underline">+ Agregar más productos</a>
+        </div>
+
+        @if (!sesion.esCliente()) {
+          <div class="tarjeta flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center">
+            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-softer text-fg-brand"><svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5m5 5H3"/></svg></span>
+            <div class="flex-1">
+              <p class="font-semibold text-heading">Inicia sesión para continuar</p>
+              <p class="text-sm text-body">Tu carrito se guarda. Al entrar podrás elegir la entrega y pagar.</p>
+            </div>
+            <a routerLink="/login" [queryParams]="{ regresar: '/carrito' }" class="btn-primario">Iniciar sesión</a>
+          </div>
+        } @else {
+
+          <!-- 2. Entrega -->
+          <div class="tarjeta p-5 md:p-6">
+            <h2 class="flex items-center gap-3 text-lg font-semibold text-heading">
+              <span class="grid h-8 w-8 place-items-center rounded-full bg-brand-soft text-sm font-bold text-fg-brand">2</span> ¿Cómo lo quieres?
+            </h2>
+            <div class="mt-4 grid gap-3 sm:grid-cols-2">
+              <button type="button" (click)="cambiarEntrega('PICKUP')" class="flex items-start gap-3 rounded-base border-2 p-4 text-left transition"
+                      [class]="tipoEntrega() === 'PICKUP' ? 'border-brand bg-brand-softer' : 'border-default hover:border-default-strong'">
+                <svg class="h-6 w-6 shrink-0 text-fg-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M4 9h16l-1 11H5L4 9Zm4 0V7a4 4 0 0 1 8 0v2"/></svg>
+                <span><span class="block font-semibold text-heading">Recoger en sucursal</span><span class="block text-sm text-body">Gratis · listo en ~15 min, sin fila</span></span>
+              </button>
+              <button type="button" (click)="cambiarEntrega('DOMICILIO')" class="flex items-start gap-3 rounded-base border-2 p-4 text-left transition"
+                      [class]="tipoEntrega() === 'DOMICILIO' ? 'border-brand bg-brand-softer' : 'border-default hover:border-default-strong'">
+                <svg class="h-6 w-6 shrink-0 text-fg-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M3 16V6h11v10M14 9h4l3 4v3h-7M7.5 18.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm11 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z"/></svg>
+                <span><span class="block font-semibold text-heading">Envío a domicilio</span><span class="block text-sm text-body">Desde $25 · según la distancia</span></span>
+              </button>
+            </div>
+
+            @if (tipoEntrega() === 'PICKUP') {
+              <p class="mt-5 mb-2 text-sm font-medium text-heading">¿En qué sucursal?</p>
+              <div class="grid grid-cols-1 gap-2">
+                @for (s of suc.sucursales(); track s.id) {
+                  <button type="button" (click)="elegirSucursal(s.id)" [disabled]="!s.abierta_ahora"
+                          class="flex w-full min-w-0 items-center gap-3 rounded-base border p-3 text-left transition disabled:cursor-not-allowed disabled:opacity-50"
+                          [class]="sucursalId() === s.id ? 'border-brand ring-1 ring-brand' : 'border-default hover:bg-neutral-secondary-soft'">
+                    <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full border-2" [class]="sucursalId() === s.id ? 'border-brand bg-brand' : 'border-default-strong'">
+                      @if (sucursalId() === s.id) { <span class="h-1.5 w-1.5 rounded-full bg-white"></span> }
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block font-medium text-heading">{{ s.nombre }}</span>
+                      <span class="block truncate text-xs text-body-subtle">{{ s.direccion }}</span>
+                    </span>
+                    <span class="chip shrink-0" [class]="s.abierta_ahora ? 'bg-success-soft text-fg-success-strong' : 'bg-danger-soft text-fg-danger'">
+                      {{ s.abierta_ahora ? 'Hasta ' + s.hora_cierre : 'Abre ' + s.hora_apertura }}
+                    </span>
+                  </button>
+                }
+              </div>
+            } @else {
+              <div class="mt-5 mb-2 flex items-center justify-between">
+                <p class="text-sm font-medium text-heading">¿A dónde lo llevamos?</p>
+                <button type="button" (click)="modalDireccion.set(true)" class="text-sm font-medium text-fg-brand hover:underline">+ Nueva dirección</button>
+              </div>
+              <div class="grid grid-cols-1 gap-2">
+                @for (d of direcciones(); track d.id) {
+                  <button type="button" (click)="elegirDireccion(d.id!)" class="flex w-full min-w-0 items-center gap-3 rounded-base border p-3 text-left transition"
+                          [class]="direccionId() === d.id ? 'border-brand ring-1 ring-brand' : 'border-default hover:bg-neutral-secondary-soft'">
+                    <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full border-2" [class]="direccionId() === d.id ? 'border-brand bg-brand' : 'border-default-strong'">
+                      @if (direccionId() === d.id) { <span class="h-1.5 w-1.5 rounded-full bg-white"></span> }
+                    </span>
+                    <span class="min-w-0">
+                      <span class="block font-medium text-heading">{{ d.alias }}</span>
+                      <span class="block truncate text-xs text-body-subtle">{{ d.calle }}, {{ d.colonia }}, CP {{ d.codigo_postal }}</span>
+                    </span>
+                  </button>
+                } @empty {
+                  <button type="button" (click)="modalDireccion.set(true)" class="rounded-base border-2 border-dashed border-default-strong p-6 text-center text-sm text-body hover:border-brand hover:text-fg-brand">
+                    Aún no tienes direcciones. <b>Agrega una y márcala en el mapa.</b>
+                  </button>
+                }
+              </div>
+
+              @if (calculando()) {
+                <p class="mt-4 animate-pulse text-sm text-body">Calculando envío…</p>
+              } @else if (cotizacion(); as q) {
+                <div class="mt-4 flex items-start gap-3 rounded-base border border-success-subtle bg-success-soft p-4 text-sm text-fg-success-strong">
+                  <svg class="mt-0.5 h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg>
+                  <p>Te lo lleva <b>{{ q.sucursal }}</b>, la más cercana: {{ q.distancia_km }} km, llega en ~{{ q.minutos }} min.
+                     Envío <b>{{ q.costo_envio | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</b> (tarifa base + costo por km).</p>
+                </div>
+              } @else if (sinCobertura()) {
+                <div class="mt-4 rounded-base border border-danger-subtle bg-danger-soft p-4 text-sm text-fg-danger-strong">
+                  <p class="font-medium">{{ sinCobertura() }}</p>
+                  <button type="button" (click)="cambiarEntrega('PICKUP')" class="mt-2 font-semibold underline">Mejor lo recojo en sucursal</button>
+                </div>
+              }
+            }
+
+            <label class="mt-5 mb-1.5 block text-sm font-medium text-heading" for="notas">Notas <span class="font-normal text-body-subtle">(opcional)</span></label>
+            <input id="notas" [(ngModel)]="notas" maxlength="200" class="campo" placeholder="Nombre en el vaso, tocar el timbre…" />
+          </div>
+
+          <!-- 3. Pago -->
+          <div class="tarjeta p-5 md:p-6">
+            <h2 class="flex items-center gap-3 text-lg font-semibold text-heading">
+              <span class="grid h-8 w-8 place-items-center rounded-full bg-brand-soft text-sm font-bold text-fg-brand">3</span> Pago
+            </h2>
+            <div class="mt-4 grid gap-3 sm:grid-cols-2">
+              <button type="button" (click)="metodoPago.set('TARJETA_SIMULADA')" class="rounded-base border-2 p-4 text-left"
+                      [class]="metodoPago() === 'TARJETA_SIMULADA' ? 'border-brand bg-brand-softer' : 'border-default hover:border-default-strong'">
+                <span class="block font-semibold text-heading">Tarjeta</span><span class="block text-sm text-body">Crédito o débito</span>
+              </button>
+              <button type="button" (click)="metodoPago.set('PAGO_EN_SUCURSAL')" [disabled]="tipoEntrega() === 'DOMICILIO'"
+                      class="rounded-base border-2 p-4 text-left disabled:cursor-not-allowed disabled:opacity-50"
+                      [class]="metodoPago() === 'PAGO_EN_SUCURSAL' ? 'border-brand bg-brand-softer' : 'border-default hover:border-default-strong'">
+                <span class="block font-semibold text-heading">Pagar al recoger</span>
+                <span class="block text-sm text-body">{{ tipoEntrega() === 'DOMICILIO' ? 'Solo al recoger en sucursal' : 'Efectivo o tarjeta en caja' }}</span>
+              </button>
+            </div>
+
+            @if (metodoPago() === 'TARJETA_SIMULADA') {
+              <form [formGroup]="formTarjeta" class="mt-5 grid gap-3 sm:grid-cols-4">
+                <div class="sm:col-span-4">
+                  <label class="mb-1 block text-xs text-body">Número de tarjeta</label>
+                  <input formControlName="numero" class="campo font-mono tracking-wider" inputmode="numeric" maxlength="19" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="mb-1 block text-xs text-body">Nombre en la tarjeta</label>
+                  <input formControlName="titular" class="campo" />
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs text-body">Vence (MM/AA)</label>
+                  <input formControlName="vencimiento" class="campo" maxlength="5" />
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs text-body">CVV</label>
+                  <input formControlName="cvv" class="campo" maxlength="3" inputmode="numeric" type="password" />
+                </div>
+              </form>
+              <p class="mt-3 flex items-center gap-2 rounded-base bg-neutral-secondary-soft p-3 text-xs text-body">
+                <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+                Pago simulado (proyecto escolar): usa 4242 4242 4242 4242. Si la tarjeta termina en 0002, el banco la rechaza.
+              </p>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Resumen fijo -->
+      <aside class="tarjeta p-5 md:p-6 lg:sticky lg:top-28">
+        <h2 class="font-display text-xl font-semibold text-heading">Resumen</h2>
+        <dl class="mt-4 space-y-2 text-sm">
+          <div class="flex justify-between"><dt class="text-body">Productos ({{ carrito.piezas() }})</dt><dd class="font-medium text-heading">{{ carrito.subtotal() | currency: 'MXN' : 'symbol-narrow' }}</dd></div>
+          <div class="flex justify-between">
+            <dt class="text-body">Envío</dt>
+            <dd class="font-medium text-heading">
+              @if (tipoEntrega() === 'PICKUP') { <span class="text-fg-success">Gratis</span> }
+              @else if (cotizacion()) { {{ envio() | currency: 'MXN' : 'symbol-narrow' }} }
+              @else { — }
+            </dd>
+          </div>
+          <div class="flex items-baseline justify-between border-t border-default pt-3">
+            <dt class="font-semibold text-heading">Total</dt>
+            <dd class="text-2xl font-bold text-heading">{{ total() | currency: 'MXN' : 'symbol-narrow' }}</dd>
+          </div>
+        </dl>
+        @if (sucursalDestino()) {
+          <p class="mt-3 rounded-base bg-neutral-secondary-soft p-3 text-xs text-body">
+            Lo prepara <b class="text-heading">{{ tipoEntrega() === 'PICKUP' ? suc.elegida()?.nombre : cotizacion()?.sucursal }}</b>
+          </p>
+        }
+        <button type="button" (click)="pagar()" [disabled]="enviando() || !red.enLinea() || !!pendiente()"
+                class="btn-primario mt-5 w-full !py-3.5 !text-base">
+          @if (enviando()) { Procesando… }
+          @else if (pendiente()) { {{ pendiente() }} }
+          @else { {{ metodoPago() === 'PAGO_EN_SUCURSAL' ? 'Confirmar pedido' : 'Pagar ' + (total() | currency: 'MXN' : 'symbol-narrow') }} }
+        </button>
+        @if (!red.enLinea()) { <p class="mt-2 text-center text-xs text-fg-danger">Sin conexión: tu carrito se guarda, pero para pagar se necesita internet.</p> }
+        <p class="mt-3 text-center text-xs text-body-subtle">Puedes cancelar mientras tu pedido no entre a preparación.</p>
+        <p class="mt-2 text-center text-xs text-body-subtle">Al confirmar aceptas los <a routerLink="/terminos" class="underline hover:text-heading">Términos y condiciones</a> y el <a routerLink="/privacidad" class="underline hover:text-heading">Aviso de privacidad</a>.</p>
+      </aside>
+    </div>
+  }
+</section>
+
+@if (modalDireccion()) {
+  <app-modal titulo="Nueva dirección" subtitulo="La usamos para calcular tu envío por distancia." ancho="sm:max-w-2xl" (cerrar)="modalDireccion.set(false)">
+    <app-direccion-form [principal]="!direcciones().length" (guardada)="direccionGuardada($event)" (cancelar)="modalDireccion.set(false)" />
+  </app-modal>
+}

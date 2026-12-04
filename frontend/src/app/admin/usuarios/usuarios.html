@@ -1,0 +1,87 @@
+<div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+  <div>
+    <h1 class="text-2xl font-bold">Usuarios y roles</h1>
+    <p class="text-sm text-sumi-500">Personal de las sucursales y clientes de la tienda.</p>
+  </div>
+  <button class="btn-primario" (click)="nuevo()">+ Nuevo usuario</button>
+</div>
+
+<!-- Tarjetas por rol (sirven de filtro) -->
+<div class="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+  @for (r of roles(); track r.id) {
+    <button class="tarjeta p-4 text-left transition hover:border-kraft" [class.!border-sumi-700]="rolFiltro === r.id"
+            (click)="rolFiltro = rolFiltro === r.id ? null : r.id">
+      <p class="text-xs text-sumi-500">{{ r.nombre }}</p>
+      <p class="text-2xl font-extrabold">{{ contar(r.id) }}</p>
+      <p class="truncate text-[11px] text-sumi-500">{{ r.descripcion }}</p>
+    </button>
+  }
+</div>
+
+<div class="tarjeta mt-5 overflow-hidden">
+  <div class="flex flex-wrap items-center gap-3 border-b border-sumi-200 p-3">
+    <input [(ngModel)]="listFilter" type="search" class="campo md:!w-80" placeholder="Buscar por nombre o correo…" />
+    @if (rolFiltro) { <button class="text-xs font-semibold text-sumi-700" (click)="rolFiltro = null">Quitar filtro de rol ✕</button> }
+  </div>
+  <div class="overflow-x-auto">
+    <table class="tabla">
+      <thead><tr><th>Usuario</th><th>Rol</th><th>Sucursal</th><th>Teléfono</th><th>Estado</th><th class="text-right">Acciones</th></tr></thead>
+      <tbody>
+        @for (u of dataSource() | usuariosFilter: listFilter : rolFiltro; track u.id) {
+          <tr [class.opacity-50]="!u.activo">
+            <td>
+              <div class="flex items-center gap-3">
+                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-kraft-100 text-xs font-bold text-sumi-700">{{ u.nombre[0] }}{{ u.apellidos[0] }}</span>
+                <div><p class="font-semibold text-sumi">{{ u.nombre }} {{ u.apellidos }}</p><p class="text-xs">{{ u.email }}</p></div>
+              </div>
+            </td>
+            <td><span class="chip" [class]="colorRol(u.rol)">{{ u.rol }}</span></td>
+            <td>{{ u.sucursal?.replace('Ichi Coffee ', '') || '—' }}</td>
+            <td>{{ u.telefono || '—' }}</td>
+            <td><span class="chip" [class]="u.activo ? 'bg-matcha/10 text-matcha' : 'bg-sumi-200 text-sumi-500'">{{ u.activo ? 'Activo' : 'Inactivo' }}</span></td>
+            <td class="whitespace-nowrap text-right">
+              <button class="mr-3 font-semibold text-sumi-700 hover:underline" (click)="editar(u)">Editar</button>
+              <button class="font-semibold hover:underline" [class]="u.activo ? 'text-shu' : 'text-matcha'" (click)="cambiarEstado(u)">{{ u.activo ? 'Desactivar' : 'Activar' }}</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="py-8 text-center text-sumi-500">No hay usuarios con ese filtro</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (modal()) {
+  <app-modal [titulo]="editandoId ? 'Editar usuario' : 'Nuevo usuario'" subtitulo="El personal no se registra solo: lo da de alta el administrador." (cerrar)="modal.set(false)">
+    <form [formGroup]="formulario" (ngSubmit)="guardar()" class="grid gap-3 sm:grid-cols-2">
+      <div>
+        <label class="etiqueta">Rol *</label>
+        <select formControlName="rol_id" class="campo">
+          @for (r of roles(); track r.id) { <option [ngValue]="r.id">{{ r.nombre }}</option> }
+        </select>
+      </div>
+      @if (necesitaSucursal()) {
+        <div>
+          <label class="etiqueta">Sucursal *</label>
+          <select formControlName="sucursal_id" class="campo">
+            @for (s of sucursales(); track s.id) { <option [ngValue]="s.id">{{ s.nombre }}</option> }
+          </select>
+        </div>
+      }
+      <div><label class="etiqueta">Nombre *</label><input formControlName="nombre" class="campo" /></div>
+      <div><label class="etiqueta">Apellidos *</label><input formControlName="apellidos" class="campo" /></div>
+      <div><label class="etiqueta">Correo *</label><input type="email" formControlName="email" class="campo" /></div>
+      <div><label class="etiqueta">Teléfono</label><input formControlName="telefono" class="campo" /></div>
+      <div class="sm:col-span-2">
+        <label class="etiqueta">{{ editandoId ? 'Nueva contraseña (déjala vacía para no cambiarla)' : 'Contraseña *' }}</label>
+        <input type="password" formControlName="password" class="campo" placeholder="Mínimo 8 caracteres" />
+        @if (formulario.get('password')?.invalid && formulario.get('password')?.touched) { <p class="mt-1 text-xs text-shu">Mínimo 8 caracteres</p> }
+      </div>
+      <div class="flex justify-end gap-2 border-t border-sumi-200 pt-4 sm:col-span-2">
+        <button type="button" class="btn-secundario" (click)="modal.set(false)">Cancelar</button>
+        <button type="submit" class="btn-primario">Guardar</button>
+      </div>
+    </form>
+  </app-modal>
+}

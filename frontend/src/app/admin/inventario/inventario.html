@@ -1,0 +1,267 @@
+<div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+  <div>
+    <h1 class="text-2xl font-bold">Inventario</h1>
+    <p class="text-sm text-sumi-500">Existencias por sucursal, clasificación ABC y Kardex de movimientos.</p>
+  </div>
+  @if (sesion.veTodas()) {
+    <select [(ngModel)]="sucursalId" (ngModelChange)="cambiarSucursal()" class="campo !w-auto">
+      <option [ngValue]="null">Todas las sucursales</option>
+      @for (s of sucursales(); track s.id) { <option [ngValue]="s.id">{{ s.nombre }}</option> }
+    </select>
+  } @else {
+    <span class="chip bg-kraft-100 text-sumi-700">{{ sesion.usuario()?.sucursal }}</span>
+  }
+</div>
+
+<div class="mt-4 flex border-b border-sumi-200">
+  <button class="pestana" [class.pestana-activa]="pestana() === 'existencias'" (click)="cambiarPestana('existencias')">
+    Existencias @if (alertas()) { <span class="chip ml-1 bg-shu text-white">{{ alertas() }}</span> }
+  </button>
+  <button class="pestana" [class.pestana-activa]="pestana() === 'insumos'" (click)="cambiarPestana('insumos')">Insumos (ABC)</button>
+  <button class="pestana" [class.pestana-activa]="pestana() === 'kardex'" (click)="cambiarPestana('kardex')">Kardex</button>
+</div>
+
+<!-- ============ EXISTENCIAS ============ -->
+@if (pestana() === 'existencias') {
+  <div class="mt-4 flex flex-wrap items-center gap-3">
+    <input [(ngModel)]="listFilter" type="search" class="campo md:!w-72" placeholder="Buscar insumo o producto…" />
+    <label class="flex items-center gap-2 text-sm"><input type="checkbox" [(ngModel)]="soloAlertas" class="rounded text-shu" /> Solo bajo el mínimo</label>
+    @if (alertas() && sucursalId) {
+      <button class="btn-primario" (click)="reabastecer()" title="Arma una orden de compra con lo que está bajo el mínimo">
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 3h2l2 12h11l3-8H6m3 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm9 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>
+        Reabastecer {{ alertas() }}
+      </button>
+    }
+    <div class="ml-auto flex items-center gap-3 text-xs text-sumi-500">
+      <span class="flex items-center gap-1"><span class="chip bg-sumi text-white">A</span> alto costo</span>
+      <span class="flex items-center gap-1"><span class="chip bg-kraft text-white">B</span> medio</span>
+      <span class="flex items-center gap-1"><span class="chip bg-sumi-200 text-sumi-700">C</span> bajo</span>
+    </div>
+  </div>
+  @if (!sucursalId) {
+    <!-- Vista principal: las 3 sucursales a la vez -->
+    <div class="mt-4 grid gap-3 sm:grid-cols-3">
+      @for (s of resumen(); track s.id) {
+        <div class="tarjeta flex items-center gap-3 p-4" [class.!border-shu]="s.alertas">
+          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full text-lg font-bold"
+                [class]="s.alertas ? 'bg-shu-50 text-shu' : 'bg-matcha-50 text-matcha'">{{ s.alertas || '✓' }}</span>
+          <div class="min-w-0 flex-1">
+            <button type="button" class="truncate text-left font-semibold text-sumi hover:underline" (click)="verSucursal(s.id)">{{ s.nombre.replace('Ichi Coffee ', '') }}</button>
+            <p class="text-xs" [class]="s.alertas ? 'text-shu' : 'text-matcha'">{{ s.alertas ? s.alertas + ' artículo(s) bajo el mínimo' : 'Todo arriba del mínimo' }}</p>
+          </div>
+          @if (s.alertas) {
+            <button class="btn-primario !px-3 !py-1.5 text-xs" (click)="reabastecer(s.id)">Reabastecer</button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="tarjeta mt-4 overflow-x-auto">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Artículo</th><th>ABC</th>
+            @for (s of sucursales(); track s.id) { <th class="min-w-40">{{ s.nombre.replace('Ichi Coffee ', '') }}</th> }
+            <th class="text-right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of filasMatriz(); track r.clave) {
+            <tr>
+              <td>
+                <p class="font-semibold text-sumi">{{ r.articulo }}</p>
+                <p class="text-xs">{{ r.tipo_articulo === 'INSUMO' ? 'Insumo' : 'Producto de reventa' }}</p>
+              </td>
+              <td>@if (r.clase_abc) { <span class="chip" [class]="colorClase(r.clase_abc)">{{ r.clase_abc }}</span> } @else { — }</td>
+              @for (s of sucursales(); track s.id) {
+                @let e = r.porSucursal[s.id];
+                <td class="!py-2">
+                  @if (e) {
+                    <button type="button" (click)="abrirAccion(e.en_alerta ? 'ajuste' : 'merma', e)" title="Registrar un movimiento en esta sucursal"
+                            class="w-full rounded-base border px-2.5 py-1.5 text-left transition hover:shadow-sm"
+                            [class]="e.en_alerta ? 'border-shu-200 bg-shu-50' : 'border-transparent hover:border-sumi-200'">
+                      <span class="flex items-baseline justify-between gap-2">
+                        <span class="font-semibold" [class.text-shu]="e.en_alerta" [class.text-sumi]="!e.en_alerta">{{ e.stock_actual | number: '1.0-0' }} <span class="text-xs font-normal">{{ e.unidad }}</span></span>
+                        <span class="text-[11px] text-sumi-500">mín {{ e.stock_minimo | number: '1.0-0' }}</span>
+                      </span>
+                      <span class="mt-1 block h-1.5 rounded-full bg-sumi-100"><span class="block h-1.5 rounded-full" [class]="colorBarra(e)" [style.width.%]="porcentaje(e)"></span></span>
+                    </button>
+                  } @else { <span class="text-sumi-400">—</span> }
+                </td>
+              }
+              <td class="text-right font-semibold whitespace-nowrap text-sumi">{{ r.total | number: '1.0-0' }} {{ r.unidad }}</td>
+            </tr>
+          } @empty {
+            <tr><td [attr.colspan]="sucursales().length + 3" class="py-8 text-center text-sumi-500">Sin resultados</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-2 text-xs text-sumi-500">Da clic en la existencia de una sucursal para registrar merma, ajuste, traspaso o cambiar su mínimo. Las celdas en rojo están bajo el mínimo.</p>
+  } @else {
+    <div class="tarjeta mt-4 overflow-x-auto">
+      <table class="tabla">
+        <thead><tr><th>Artículo</th><th>ABC</th><th class="w-64">Stock</th><th>Mínimo</th><th class="text-right">Acciones</th></tr></thead>
+        <tbody>
+          @for (e of visibles(); track e.id) {
+            <tr [class.bg-red-50]="e.en_alerta">
+              <td>
+                <p class="font-semibold text-sumi">{{ e.articulo }}</p>
+                <p class="text-xs">{{ e.tipo_articulo === 'INSUMO' ? 'Insumo' : 'Producto de reventa' }}</p>
+              </td>
+              <td>@if (e.clase_abc) { <span class="chip" [class]="colorClase(e.clase_abc)">{{ e.clase_abc }}</span> } @else { — }</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="h-2.5 flex-1 rounded-full bg-sumi-100"><div class="h-2.5 rounded-full" [class]="colorBarra(e)" [style.width.%]="porcentaje(e)"></div></div>
+                  <span class="w-24 text-right font-semibold" [class.text-shu]="e.en_alerta">{{ e.stock_actual | number: '1.0-2' }} {{ e.unidad }}</span>
+                </div>
+              </td>
+              <td>{{ e.stock_minimo | number: '1.0-2' }} {{ e.unidad }}</td>
+              <td class="whitespace-nowrap text-right">
+                <button class="btn-secundario !px-3 !py-1.5 text-xs" (click)="abrirAccion(e.en_alerta ? 'ajuste' : 'merma', e)">Movimiento</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="py-8 text-center text-sumi-500">Sin resultados</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}
+
+<!-- ============ INSUMOS (catálogo con clasificación ABC) ============ -->
+@if (pestana() === 'insumos') {
+  <div class="mt-4 flex justify-end">
+    @if (sesion.esAdmin()) { <button class="btn-primario" (click)="nuevoInsumo()">+ Nuevo insumo</button> }
+  </div>
+  <div class="tarjeta mt-3 overflow-x-auto">
+    <table class="tabla">
+      <thead><tr><th>Clase</th><th>Insumo</th><th>Unidad</th><th>Costo por unidad</th><th>Stock total (todas)</th><th>Estado</th>@if (sesion.esAdmin()) { <th class="text-right">Acciones</th> }</tr></thead>
+      <tbody>
+        @for (i of insumos(); track i.id) {
+          <tr [class.opacity-50]="!i.activo">
+            <td><span class="chip" [class]="colorClase(i.clase_abc)">{{ i.clase_abc }}</span></td>
+            <td class="font-semibold text-sumi">{{ i.nombre }}</td>
+            <td>{{ i.unidad }}</td>
+            <td>{{ i.costo_unitario | currency: 'MXN' : 'symbol-narrow' : '1.2-4' }}</td>
+            <td>{{ i.stock_total | number: '1.0-0' }} {{ i.unidad }}</td>
+            <td><span class="chip" [class]="i.activo ? 'bg-matcha/10 text-matcha' : 'bg-sumi-200 text-sumi-500'">{{ i.activo ? 'Activo' : 'Inactivo' }}</span></td>
+            @if (sesion.esAdmin()) {
+              <td class="whitespace-nowrap text-right">
+                <button class="mr-3 font-semibold text-sumi-700 hover:underline" (click)="editarInsumo(i)">Editar</button>
+                <button class="font-semibold hover:underline" [class]="i.activo ? 'text-shu' : 'text-matcha'" (click)="estadoInsumo(i)">{{ i.activo ? 'Desactivar' : 'Activar' }}</button>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<!-- ============ KARDEX ============ -->
+@if (pestana() === 'kardex') {
+  <div class="tarjeta mt-4 flex flex-wrap items-end gap-3 p-3">
+    <div>
+      <label class="etiqueta">Tipo</label>
+      <select [(ngModel)]="kardexTipo" class="campo">
+        <option value="">Todos</option>
+        @for (t of tipos; track t) { <option [value]="t">{{ t.replace('_', ' ') }}</option> }
+      </select>
+    </div>
+    <div><label class="etiqueta">Desde</label><input type="date" [(ngModel)]="kardexDesde" class="campo" /></div>
+    <div><label class="etiqueta">Hasta</label><input type="date" [(ngModel)]="kardexHasta" class="campo" /></div>
+    <button class="btn-primario" (click)="cargarKardex()">Filtrar</button>
+  </div>
+  <div class="tarjeta mt-3 overflow-x-auto">
+    <table class="tabla">
+      <thead><tr><th>Fecha</th><th>Movimiento</th>@if (!sucursalId) { <th>Sucursal</th> }<th>Artículo</th><th class="text-right">Cantidad</th><th class="text-right">Saldo</th><th>Referencia</th><th>Usuario</th></tr></thead>
+      <tbody>
+        @for (m of movimientos(); track m.id) {
+          <tr>
+            <td class="whitespace-nowrap text-xs">{{ m.creado_en | date: 'd MMM, h:mm a' }}</td>
+            <td><span class="chip" [class]="colorTipo(m.tipo)">{{ m.tipo.replace('_', ' ') }}</span></td>
+            @if (!sucursalId) { <td class="text-xs whitespace-nowrap">{{ m.sucursal?.replace('Ichi Coffee ', '') }}</td> }
+            <td class="font-medium text-sumi">{{ m.articulo }}</td>
+            <td class="text-right font-semibold" [class.text-shu]="m.cantidad < 0" [class.text-matcha]="m.cantidad > 0">
+              {{ m.cantidad > 0 ? '+' : '' }}{{ m.cantidad | number: '1.0-2' }} {{ m.unidad }}
+            </td>
+            <td class="text-right">{{ m.saldo_resultante | number: '1.0-2' }}</td>
+            <td class="text-xs">{{ m.pedido || m.compra || m.referencia || '' }}<span class="block text-sumi-500">{{ m.motivo }}</span></td>
+            <td class="text-xs">{{ m.usuario || 'Sistema' }}</td>
+          </tr>
+        } @empty {
+          <tr><td [attr.colspan]="sucursalId ? 7 : 8" class="py-8 text-center text-sumi-500">Sin movimientos</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<!-- Ventana de merma / ajuste / traspaso / mínimo -->
+@if (accion(); as a) {
+  <app-modal
+    [titulo]="textos[a.tipo].titulo"
+    [subtitulo]="a.fila.articulo + ' · ' + a.fila.sucursal + ' · hay ' + a.fila.stock_actual + ' ' + a.fila.unidad"
+    (cerrar)="accion.set(null)">
+    <div class="mb-4 grid grid-cols-4 gap-1 rounded-base bg-neutral-tertiary p-1 text-xs font-medium">
+      @for (t of acciones; track t.tipo) {
+        <button type="button" (click)="abrirAccion(t.tipo, a.fila)" class="rounded-sm px-2 py-1.5"
+                [class]="a.tipo === t.tipo ? 'bg-neutral-primary-soft text-heading shadow-xs' : 'text-body hover:text-heading'">{{ t.texto }}</button>
+      }
+    </div>
+    <p class="-mt-2 mb-4 text-xs text-body-subtle">{{ textos[a.tipo].ayuda }}</p>
+    <div class="space-y-3">
+      @if (a.tipo === 'traspaso') {
+        <div>
+          <label class="etiqueta">Enviar a</label>
+          <select [(ngModel)]="destinoId" class="campo">
+            @for (s of sucursales(); track s.id) { @if (s.id !== a.fila.sucursal_id) { <option [ngValue]="s.id">{{ s.nombre }}</option> } }
+          </select>
+        </div>
+      }
+      <div>
+        <label class="etiqueta">
+          {{ textos[a.tipo].cantidad }} ({{ a.fila.unidad }})
+        </label>
+        <input type="number" min="0" step="0.5" [(ngModel)]="cantidad" class="campo" />
+        @if (a.tipo === 'ajuste' && cantidad !== null) {
+          <p class="mt-1 text-xs" [class.text-shu]="cantidad - a.fila.stock_actual < 0" [class.text-matcha]="cantidad - a.fila.stock_actual > 0">
+            Diferencia: {{ cantidad - a.fila.stock_actual > 0 ? '+' : '' }}{{ cantidad - a.fila.stock_actual | number: '1.0-2' }} {{ a.fila.unidad }}
+          </p>
+        }
+      </div>
+      @if (a.tipo !== 'minimo') {
+        <div><label class="etiqueta">Motivo {{ a.tipo === 'merma' ? '*' : '' }}</label><input [(ngModel)]="motivo" class="campo" placeholder="Ej. leche derramada, conteo semanal…" /></div>
+      }
+      <p class="rounded-lg bg-kraft-100/60 p-2 text-xs text-sumi-500">Queda registrado en el Kardex con tu usuario y la hora.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button class="btn-secundario" (click)="accion.set(null)">Cancelar</button>
+        <button [class]="a.tipo === 'merma' ? 'btn-peligro' : 'btn-primario'" (click)="confirmarAccion()">Registrar</button>
+      </div>
+    </div>
+  </app-modal>
+}
+
+@if (modalInsumo()) {
+  <app-modal [titulo]="editandoInsumo ? 'Editar insumo' : 'Nuevo insumo'" subtitulo="Al crearlo se agrega en 0 a todas las sucursales." (cerrar)="modalInsumo.set(false)">
+    <form [formGroup]="formInsumo" (ngSubmit)="guardarInsumo()" class="grid gap-3 sm:grid-cols-2">
+      <div class="sm:col-span-2"><label class="etiqueta">Nombre *</label><input formControlName="nombre" class="campo" /></div>
+      <div>
+        <label class="etiqueta">Unidad *</label>
+        <select formControlName="unidad" class="campo"><option value="g">Gramos (g)</option><option value="ml">Mililitros (ml)</option><option value="pza">Piezas (pza)</option></select>
+      </div>
+      <div>
+        <label class="etiqueta">Clase ABC *</label>
+        <select formControlName="clase_abc" class="campo"><option value="A">A · alto costo/impacto</option><option value="B">B · impacto medio</option><option value="C">C · bajo costo</option></select>
+      </div>
+      <div><label class="etiqueta">Costo por unidad (MXN) *</label><input type="number" min="0" step="0.0001" formControlName="costo_unitario" class="campo" /></div>
+      @if (!editandoInsumo) { <div><label class="etiqueta">Stock mínimo</label><input type="number" min="0" formControlName="stock_minimo" class="campo" /></div> }
+      <div class="flex justify-end gap-2 border-t border-sumi-200 pt-4 sm:col-span-2">
+        <button type="button" class="btn-secundario" (click)="modalInsumo.set(false)">Cancelar</button>
+        <button type="submit" class="btn-primario">Guardar</button>
+      </div>
+    </form>
+  </app-modal>
+}

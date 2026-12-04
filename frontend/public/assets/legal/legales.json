@@ -1,0 +1,104 @@
+{
+  "actualizado": "26 de noviembre de 2026",
+  "aviso_demo": "Ichi Coffee es un proyecto académico de demostración. Los pagos con tarjeta son simulados: no se realiza ningún cargo real.",
+  "terminos": {
+    "titulo": "Términos y condiciones de uso",
+    "resumen": "Estas reglas aplican cuando usas la tienda en línea y la app de Ichi Coffee para hacer pedidos para recoger en sucursal o con envío a domicilio.",
+    "pdf": "assets/legal/terminos-y-condiciones.pdf",
+    "secciones": [
+      {"titulo": "1. Aceptación", "parrafos": [
+        "Al crear una cuenta, iniciar sesión o hacer un pedido en Ichi Coffee aceptas estos Términos y condiciones y nuestro Aviso de privacidad. Si no estás de acuerdo, no uses el servicio.",
+        "Debes ser mayor de edad o contar con la autorización de tu madre, padre o tutor para usar la tienda en línea."
+      ]},
+      {"titulo": "2. Quiénes somos", "parrafos": [
+        "Ichi Coffee es una cafetería de especialidad con tres sucursales en León, Guanajuato: Centro Histórico, Campestre y Plaza Mayor. Domicilio para avisos: Calle Madero 402, Zona Centro, C.P. 37000, León, Gto. Correo: hola@ichicoffee.mx."
+      ]},
+      {"titulo": "3. Tu cuenta", "parrafos": [
+        "Para comprar necesitas una cuenta con datos verdaderos. Eres responsable de cuidar tu contraseña y de los pedidos que se hagan con tu cuenta.",
+        "Podemos suspender cuentas que se usen para fraude, pedidos falsos o para publicar contenido ofensivo."
+      ]},
+      {"titulo": "4. Productos, disponibilidad y precios", "parrafos": [
+        "Las bebidas se preparan al momento con recetas estandarizadas y los productos de reventa (pasteles, termos y vasos) dependen de las existencias de cada sucursal. La tienda te muestra si algo no está disponible en la sucursal elegida antes de pagar.",
+        "Los precios están en pesos mexicanos (MXN) e incluyen IVA. Las promociones son válidas hasta la fecha indicada o hasta agotar existencias. Las fotografías son ilustrativas.",
+        "Nuestros productos pueden contener o tener contacto con leche, nueces, gluten, soya y huevo. Si tienes alguna alergia, consúltalo en sucursal antes de pedir."
+      ]},
+      {"titulo": "5. Pedidos y pagos", "parrafos": [
+        "Tu pedido queda confirmado cuando ves el folio (por ejemplo, ICH-0151) en pantalla. Puedes pagar con tarjeta en línea o, solo si recoges en sucursal, al momento de recoger.",
+        "No guardamos los datos completos de tu tarjeta. En este proyecto los pagos son simulados; en una operación real los procesaría un proveedor de pagos autorizado."
+      ]},
+      {"titulo": "6. Envío a domicilio", "parrafos": [
+        "El pedido lo prepara la sucursal abierta más cercana a la dirección que marques en el mapa, siempre que esté dentro de su zona de cobertura (hasta 27 km de recorrido).",
+        "El costo de envío es una tarifa base más un monto por kilómetro y se muestra antes de pagar. Los tiempos de entrega son estimados y pueden variar por tráfico, clima o alta demanda.",
+        "Revisa que tu dirección y número exterior sean correctos: si el repartidor no puede entregar por datos incorrectos, el pedido no es reembolsable."
+      ]},
+      {"titulo": "7. Recoger en sucursal", "parrafos": [
+        "Te avisamos en la app cuando tu pedido esté listo. Lo guardamos hasta el cierre de la sucursal del mismo día; después de eso se considera no recogido y puede registrarse como merma sin reembolso."
+      ]},
+      {"titulo": "8. Cancelaciones y reembolsos", "parrafos": [
+        "Puedes cancelar tu pedido desde Mi cuenta mientras su estado sea \"Recibido\" (antes de que empiecen a prepararlo). El reembolso se hace al mismo medio de pago.",
+        "Una vez en preparación ya no se puede cancelar desde la app. Si hay un problema con tu pedido (producto equivocado o en mal estado), repórtalo el mismo día y lo resolvemos con reposición o reembolso."
+      ]},
+      {"titulo": "9. Reseñas", "parrafos": [
+        "Solo pueden opinar quienes compraron el producto. Nos reservamos el derecho de ocultar reseñas con lenguaje ofensivo, publicidad, datos personales o contenido falso. Podemos responder públicamente a tu reseña."
+      ]},
+      {"titulo": "10. Propiedad intelectual", "parrafos": [
+        "La marca Ichi Coffee, el logotipo, las fotografías, textos y el diseño del sitio son de Ichi Coffee o se usan con permiso. No puedes copiarlos ni usarlos con fines comerciales sin autorización por escrito."
+      ]},
+      {"titulo": "11. Responsabilidad", "parrafos": [
+        "Hacemos lo posible para que la app funcione siempre, pero puede haber interrupciones por mantenimiento o fallas de internet. La app guarda información para funcionar sin conexión, pero los pedidos solo se envían cuando hay internet."
+      ]},
+      {"titulo": "12. Derechos del consumidor", "parrafos": [
+        "Nada de lo anterior limita tus derechos conforme a la Ley Federal de Protección al Consumidor. Si no logramos resolver una queja contigo, puedes acudir a la Procuraduría Federal del Consumidor (PROFECO)."
+      ]},
+      {"titulo": "13. Cambios a estos términos", "parrafos": [
+        "Podemos actualizar estos términos. Publicaremos la versión vigente en esta página con su fecha de actualización; los pedidos ya hechos se rigen por la versión vigente al momento de comprar."
+      ]},
+      {"titulo": "14. Ley aplicable", "parrafos": [
+        "Estos términos se rigen por las leyes de los Estados Unidos Mexicanos. Para cualquier controversia, las partes se someten a los tribunales competentes de León, Guanajuato."
+      ]}
+    ]
+  },
+  "privacidad": {
+    "titulo": "Aviso de privacidad integral",
+    "resumen": "Te explicamos qué datos personales usamos, para qué y cómo puedes ejercer tus derechos, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.",
+    "pdf": "assets/legal/aviso-de-privacidad.pdf",
+    "secciones": [
+      {"titulo": "1. Responsable", "parrafos": [
+        "Ichi Coffee, con domicilio en Calle Madero 402, Zona Centro, C.P. 37000, León, Guanajuato, es responsable del tratamiento de tus datos personales. Contacto de privacidad: privacidad@ichicoffee.mx."
+      ]},
+      {"titulo": "2. Datos que recabamos", "parrafos": [
+        "Identificación y contacto: nombre, apellidos, correo electrónico y teléfono.",
+        "Entrega: direcciones que guardas (calle, número, colonia, código postal, referencias) y la ubicación del punto que marcas en el mapa.",
+        "Compras: historial de pedidos, productos, montos, método de pago elegido y reseñas que publiques.",
+        "No recabamos datos personales sensibles. No guardamos el número completo de tu tarjeta: solo una referencia del pago."
+      ]},
+      {"titulo": "3. Finalidades necesarias", "parrafos": [
+        "Crear y administrar tu cuenta; recibir, preparar y entregar tus pedidos; calcular el costo de envío según la distancia; avisarte el estado de tu pedido; procesar cancelaciones y reembolsos; atender aclaraciones y llevar el control contable e inventario de las sucursales."
+      ]},
+      {"titulo": "4. Finalidades adicionales", "parrafos": [
+        "Enviarte promociones, encuestas de satisfacción y hacer estadísticas para mejorar el menú. Estas finalidades no son necesarias para darte el servicio: puedes negarte en cualquier momento escribiendo a privacidad@ichicoffee.mx con el asunto \"No publicidad\"."
+      ]},
+      {"titulo": "5. Con quién compartimos tus datos", "parrafos": [
+        "Con el personal de la sucursal que prepara y entrega tu pedido. Al usar el mapa, las coordenadas del punto que marcas se consultan en el servicio de mapas OpenStreetMap para mostrar el mapa y sugerir la dirección.",
+        "En una operación real, los pagos los procesaría un proveedor de pagos autorizado. No vendemos ni rentamos tus datos. Solo los entregaríamos a una autoridad que los solicite conforme a la ley."
+      ]},
+      {"titulo": "6. Derechos ARCO y revocación del consentimiento", "parrafos": [
+        "Tienes derecho a Acceder a tus datos, Rectificarlos, Cancelarlos u Oponerte a su uso (derechos ARCO), así como a revocar tu consentimiento.",
+        "Envía tu solicitud a privacidad@ichicoffee.mx con tu nombre, el correo de tu cuenta, una identificación y la descripción de lo que pides. Te responderemos en un plazo máximo de 20 días hábiles.",
+        "Puedes corregir tus direcciones en cualquier momento desde Mi cuenta."
+      ]},
+      {"titulo": "7. Almacenamiento en tu dispositivo", "parrafos": [
+        "La app guarda en tu navegador tu sesión, tu carrito y la sucursal elegida (almacenamiento local), y copias del menú para funcionar sin conexión (service worker). No usamos cookies de publicidad. Puedes borrar estos datos desde la configuración de tu navegador; al hacerlo se cerrará tu sesión."
+      ]},
+      {"titulo": "8. Conservación y seguridad", "parrafos": [
+        "Conservamos tus datos mientras tengas una cuenta activa y el tiempo que exijan las obligaciones fiscales y legales. Tu contraseña se guarda cifrada y el acceso al panel está limitado por roles (Administrador, Gerente y Barista)."
+      ]},
+      {"titulo": "9. Cambios al aviso", "parrafos": [
+        "Cualquier cambio a este aviso se publicará en esta página con su fecha de actualización. Si cambian las finalidades, te pediremos de nuevo tu consentimiento."
+      ]},
+      {"titulo": "10. Autoridad", "parrafos": [
+        "Si consideras que tu derecho a la protección de datos personales ha sido vulnerado, puedes acudir a la Secretaría Anticorrupción y Buen Gobierno, autoridad en la materia."
+      ]}
+    ]
+  }
+}

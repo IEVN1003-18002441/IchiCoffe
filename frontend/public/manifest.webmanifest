@@ -1,0 +1,137 @@
+{
+  "id": "/",
+  "name": "Ichi Coffee",
+  "short_name": "Ichi Coffee",
+  "description": "Pide tu café en línea y recógelo en tu sucursal Ichi Coffee de León, Gto.",
+  "lang": "es-MX",
+  "display": "standalone",
+  "orientation": "any",
+  "scope": "/",
+  "start_url": "/",
+  "theme_color": "#3B2923",
+  "background_color": "#F5EFE6",
+  "categories": [
+    "food",
+    "shopping",
+    "business"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-72x72.png",
+      "sizes": "72x72",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-128x128.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-144x144.png",
+      "sizes": "144x144",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-152x152.png",
+      "sizes": "152x152",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-384x384.png",
+      "sizes": "384x384",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ver menú",
+      "url": "/catalogo",
+      "icons": [
+        {
+          "src": "icons/icon-96x96.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Mis pedidos",
+      "url": "/mi-cuenta",
+      "icons": [
+        {
+          "src": "icons/icon-96x96.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Panel administrativo",
+      "short_name": "Panel",
+      "url": "/admin",
+      "icons": [
+        {
+          "src": "icons/icon-96x96.png",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "icons/capturas/inicio-ancho.webp",
+      "sizes": "1366x768",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Menú de Ichi Coffee"
+    },
+    {
+      "src": "icons/capturas/panel-ancho.webp",
+      "sizes": "1366x768",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Panel administrativo"
+    },
+    {
+      "src": "icons/capturas/inicio-movil.webp",
+      "sizes": "390x844",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Ichi Coffee en el celular"
+    },
+    {
+      "src": "icons/capturas/menu-movil.webp",
+      "sizes": "390x844",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Pide desde el celular"
+    }
+  ]
+}

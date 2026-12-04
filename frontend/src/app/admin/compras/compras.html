@@ -1,0 +1,234 @@
+<div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+  <div>
+    <h1 class="text-2xl font-bold">Compras</h1>
+    <p class="text-sm text-sumi-500">Órdenes a proveedores. Al recibirlas, la mercancía entra al inventario de la sucursal.</p>
+  </div>
+  <div class="flex gap-2">
+    @if (sesion.esAdmin()) {
+      <select [(ngModel)]="sucursalId" (ngModelChange)="cargarCompras()" class="campo !w-auto">
+        <option [ngValue]="null">Todas las sucursales</option>
+        @for (s of sucursales(); track s.id) { <option [ngValue]="s.id">{{ s.nombre }}</option> }
+      </select>
+    }
+    <button class="btn-primario whitespace-nowrap" (click)="nuevaCompra()">+ Nueva orden</button>
+  </div>
+</div>
+
+<div class="mt-4 flex border-b border-sumi-200">
+  <button class="pestana" [class.pestana-activa]="pestana() === 'ordenes'" (click)="pestana.set('ordenes')">Órdenes de compra</button>
+  <button class="pestana" [class.pestana-activa]="pestana() === 'proveedores'" (click)="pestana.set('proveedores')">Proveedores</button>
+</div>
+
+<!-- ============ ÓRDENES (lista tipo bitácora) ============ -->
+@if (pestana() === 'ordenes') {
+  <div class="mt-4 grid gap-3 sm:grid-cols-3">
+    <button class="tarjeta p-4 text-left transition hover:ring-2 hover:ring-amber-300" [class.ring-2]="estado === 'PENDIENTE'" [class.ring-amber-400]="estado === 'PENDIENTE'" (click)="filtrarEstado(estado === 'PENDIENTE' ? '' : 'PENDIENTE')">
+      <p class="text-xs font-semibold uppercase tracking-wide text-amber-700">Por recibir</p>
+      <p class="mt-1 text-3xl font-bold">{{ resumen().pendientes }}</p>
+    </button>
+    <button class="tarjeta p-4 text-left transition hover:ring-2 hover:ring-matcha/40" [class.ring-2]="estado === 'RECIBIDA'" [class.ring-matcha]="estado === 'RECIBIDA'" (click)="filtrarEstado(estado === 'RECIBIDA' ? '' : 'RECIBIDA')">
+      <p class="text-xs font-semibold uppercase tracking-wide text-matcha">Recibidas</p>
+      <p class="mt-1 text-3xl font-bold">{{ resumen().recibidas }}</p>
+    </button>
+    <div class="tarjeta bg-sumi p-4 text-white">
+      <p class="text-xs font-semibold uppercase tracking-wide text-kraft-100/70">Monto recibido</p>
+      <p class="mt-1 text-3xl font-bold">{{ resumen().montoRecibido | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</p>
+    </div>
+  </div>
+
+  <ol class="relative mt-6 border-l-2 border-kraft-100 pl-6">
+    @for (c of compras(); track c.id) {
+      <li class="mb-4">
+        <span class="absolute -left-[9px] mt-5 h-4 w-4 rounded-full border-2 border-white"
+          [class]="c.estado === 'PENDIENTE' ? 'bg-amber-400' : c.estado === 'RECIBIDA' ? 'bg-matcha' : 'bg-sumi-300'"></span>
+        <div class="tarjeta flex flex-wrap items-center gap-4 p-4">
+          <div class="min-w-24">
+            <p class="font-mono text-sm font-bold text-sumi">{{ c.folio }}</p>
+            <p class="text-xs text-sumi-500">{{ c.fecha | date: 'd MMM y' }}</p>
+          </div>
+          <div class="flex-1">
+            <p class="font-semibold">{{ c.proveedor }}</p>
+            <p class="text-xs text-sumi-500">Para {{ c.sucursal }} · registró {{ c.usuario }}</p>
+          </div>
+          <span class="chip" [class]="colorEstado(c.estado)">{{ c.estado }}</span>
+          <p class="w-28 text-right text-lg font-bold">{{ c.total | currency: 'MXN' : 'symbol-narrow' }}</p>
+          <div class="flex gap-2">
+            <button class="btn-secundario !px-3 !py-1.5 text-xs" (click)="verDetalle(c)">Ver</button>
+            @if (c.estado === 'PENDIENTE') {
+              <button class="btn-primario !px-3 !py-1.5 text-xs" (click)="recibir(c)">Recibir</button>
+            }
+          </div>
+        </div>
+      </li>
+    } @empty {
+      <li class="py-10 text-center text-sumi-500">No hay órdenes con ese filtro</li>
+    }
+  </ol>
+}
+
+<!-- ============ PROVEEDORES (directorio por tipo de suministro) ============ -->
+@if (pestana() === 'proveedores') {
+  <div class="mt-4 flex justify-end">
+    @if (sesion.esAdmin()) { <button class="btn-secundario" (click)="nuevoProveedor()">+ Nuevo proveedor</button> }
+  </div>
+  <div class="mt-3 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    @for (t of tiposSuministro; track t.valor) {
+      @if (proveedoresDe(t.valor).length) {
+        <section class="tarjeta overflow-hidden">
+          <header class="flex items-center gap-2 bg-kraft-100/70 px-4 py-2 text-sm font-bold text-sumi-700"><span>{{ t.icono }}</span> {{ t.texto }}</header>
+          @for (p of proveedoresDe(t.valor); track p.id) {
+            <div class="border-t border-sumi-100 px-4 py-3" [class.opacity-50]="!p.activo">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="font-semibold text-sumi">{{ p.nombre }}</p>
+                  <p class="text-xs text-sumi-500">{{ p.contacto || 'Sin contacto' }} · {{ p.compras }} compra(s)</p>
+                </div>
+                @if (!p.activo) { <span class="chip bg-sumi-200 text-sumi-500">Inactivo</span> }
+              </div>
+              <div class="mt-2 flex flex-wrap gap-x-4 text-xs">
+                @if (p.telefono) { <a [href]="'tel:' + p.telefono" class="text-sumi-700 hover:underline">📞 {{ p.telefono }}</a> }
+                @if (p.email) { <a [href]="'mailto:' + p.email" class="text-sumi-700 hover:underline">✉️ {{ p.email }}</a> }
+              </div>
+              @if (sesion.esAdmin()) {
+                <div class="mt-2 flex gap-3 text-xs font-semibold">
+                  <button class="text-sumi-700 hover:underline" (click)="editarProveedor(p)">Editar</button>
+                  <button class="hover:underline" [class]="p.activo ? 'text-shu' : 'text-matcha'" (click)="estadoProveedor(p)">{{ p.activo ? 'Desactivar' : 'Activar' }}</button>
+                </div>
+              }
+            </div>
+          }
+        </section>
+      }
+    }
+  </div>
+}
+
+<!-- Detalle con formato de orden de compra -->
+@if (detalle(); as d) {
+  <app-modal [titulo]="'Orden ' + d.folio" [subtitulo]="d.proveedor + ' → ' + d.sucursal" ancho="max-w-2xl" (cerrar)="detalle.set(null)">
+    <div class="rounded-xl border border-dashed border-kraft/60 p-4">
+      <div class="flex flex-wrap justify-between gap-2 text-sm">
+        <div><p class="text-xs text-sumi-500">Fecha</p><p class="font-medium">{{ d.fecha | date: 'd MMM y, h:mm a' }}</p></div>
+        <div><p class="text-xs text-sumi-500">Recepción</p><p class="font-medium">{{ d.fecha_recepcion ? (d.fecha_recepcion | date: 'd MMM y, h:mm a') : '—' }}</p></div>
+        <div><p class="text-xs text-sumi-500">Estado</p><span class="chip" [class]="colorEstado(d.estado)">{{ d.estado }}</span></div>
+      </div>
+      <table class="tabla mt-4">
+        <thead><tr><th>Artículo</th><th>Presentación</th><th class="text-right">Cant.</th><th class="text-right">Entra al inventario</th><th class="text-right">Subtotal</th></tr></thead>
+        <tbody>
+          @for (l of d.detalle; track l.id) {
+            <tr>
+              <td class="font-medium text-sumi">{{ l.articulo }}</td>
+              <td>{{ l.presentacion }} <span class="text-xs">({{ l.costo_presentacion | currency: 'MXN' : 'symbol-narrow' }})</span></td>
+              <td class="text-right">{{ l.cantidad | number: '1.0-2' }}</td>
+              <td class="text-right">{{ l.cantidad_base | number: '1.0-2' }} {{ l.unidad }}</td>
+              <td class="text-right font-semibold">{{ l.subtotal | currency: 'MXN' : 'symbol-narrow' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p class="mt-3 text-right text-xl font-bold">Total {{ d.total | currency: 'MXN' : 'symbol-narrow' }}</p>
+    </div>
+    @if (d.estado === 'PENDIENTE') {
+      <div class="mt-4 flex justify-end gap-2">
+        <button class="btn-peligro" (click)="cancelar(d)">Cancelar orden</button>
+        <button class="btn-primario" (click)="recibir(d)">Marcar como recibida</button>
+      </div>
+    }
+  </app-modal>
+}
+
+<!-- Nueva orden de compra -->
+@if (modalCompra()) {
+  <app-modal titulo="Nueva orden de compra" subtitulo="Queda PENDIENTE hasta que llegue la mercancía." ancho="sm:max-w-5xl" (cerrar)="modalCompra.set(false)">
+    <form [formGroup]="formCompra" (ngSubmit)="guardarCompra()">
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label class="etiqueta">Proveedor *</label>
+          <select formControlName="proveedor_id" class="campo">
+            <option [ngValue]="null" disabled>Selecciona…</option>
+            @for (p of proveedores(); track p.id) { @if (p.activo) { <option [ngValue]="p.id">{{ p.nombre }}</option> } }
+          </select>
+        </div>
+        <div>
+          <label class="etiqueta">Sucursal destino *</label>
+          <select formControlName="sucursal_id" class="campo" [attr.disabled]="sesion.esAdmin() ? null : true">
+            <option [ngValue]="null" disabled>Selecciona…</option>
+            @for (s of sucursales(); track s.id) { <option [ngValue]="s.id">{{ s.nombre }}</option> }
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-4 overflow-x-auto" formArrayName="detalle">
+        <table class="tabla [&_td]:!px-2 [&_th]:!px-2">
+          <thead><tr><th class="min-w-48">Artículo</th><th class="min-w-32">Presentación</th><th class="min-w-20">Cant.</th><th class="min-w-28">Equivale a</th><th class="min-w-28">Costo c/u</th><th class="text-right">Subtotal</th><th></th></tr></thead>
+          <tbody>
+            @for (l of lineas.controls; track l; let i = $index) {
+              <tr [formGroupName]="i">
+                <td>
+                  <select formControlName="articulo" class="campo" (change)="autollenar(i)">
+                    <option value="" disabled>Elige…</option>
+                    <optgroup label="Insumos">
+                      @for (x of insumos(); track x.id) { <option [value]="'i-' + x.id">{{ x.nombre }} ({{ x.unidad }})</option> }
+                    </optgroup>
+                    <optgroup label="Productos de reventa">
+                      @for (x of reventa(); track x.id) { <option [value]="'p-' + x.id">{{ x.nombre }}</option> }
+                    </optgroup>
+                  </select>
+                </td>
+                <td><input formControlName="presentacion" class="campo" placeholder="Bolsa 1 kg" /></td>
+                <td><input type="number" min="0" formControlName="cantidad" class="campo" (input)="recalcular()" /></td>
+                <td>
+                  <div class="flex items-center gap-1">
+                    <input type="number" min="0" formControlName="factor_conversion" class="campo" />
+                    <span class="text-xs">{{ unidad(i) }}</span>
+                  </div>
+                </td>
+                <td><input type="number" min="0" step="0.01" formControlName="costo_presentacion" class="campo" (input)="recalcular()" /></td>
+                <td class="text-right font-semibold">{{ (l.value.cantidad || 0) * (l.value.costo_presentacion || 0) | currency: 'MXN' : 'symbol-narrow' }}</td>
+                <td><button type="button" class="text-shu" title="Quitar" (click)="quitarLinea(i)">✕</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 text-xs text-sumi-500">“Equivale a” = cuántas unidades base trae cada presentación. Ej. Bolsa 1 kg de café = 1000 g; Caja de 12 termos = 12 pza.</p>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-sumi-200 pt-4">
+        <button type="button" class="btn-secundario" (click)="agregarLinea()">+ Agregar línea</button>
+        <div class="flex items-center gap-4">
+          <p class="text-lg font-bold">Total {{ totalNueva() | currency: 'MXN' : 'symbol-narrow' }}</p>
+          <button type="submit" class="btn-primario">Registrar orden</button>
+        </div>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (modalProveedor()) {
+  <app-modal [titulo]="editandoProveedor ? 'Editar proveedor' : 'Nuevo proveedor'" (cerrar)="modalProveedor.set(false)">
+    <form [formGroup]="formProveedor" (ngSubmit)="guardarProveedor()" class="grid gap-3 sm:grid-cols-2">
+      <div class="sm:col-span-2"><label class="etiqueta">Nombre *</label><input formControlName="nombre" class="campo" /></div>
+      <div class="sm:col-span-2">
+        <label class="etiqueta">Tipo de suministro *</label>
+        <div class="grid grid-cols-3 gap-2">
+          @for (t of tiposSuministro; track t.valor) {
+            <label class="flex cursor-pointer items-center gap-2 rounded-lg border p-2 text-sm"
+              [class]="formProveedor.value.tipo_suministro === t.valor ? 'border-sumi-700 bg-kraft-100' : 'border-sumi-200'">
+              <input type="radio" formControlName="tipo_suministro" [value]="t.valor" class="hidden" /> {{ t.icono }} {{ t.texto }}
+            </label>
+          }
+        </div>
+      </div>
+      <div><label class="etiqueta">Contacto</label><input formControlName="contacto" class="campo" /></div>
+      <div>
+        <label class="etiqueta">Teléfono</label><input formControlName="telefono" class="campo" maxlength="10" />
+        @if (formProveedor.get('telefono')?.invalid && formProveedor.get('telefono')?.touched) { <p class="mt-1 text-xs text-shu">10 dígitos</p> }
+      </div>
+      <div class="sm:col-span-2"><label class="etiqueta">Correo</label><input type="email" formControlName="email" class="campo" /></div>
+      <div class="flex justify-end gap-2 border-t border-sumi-200 pt-4 sm:col-span-2">
+        <button type="button" class="btn-secundario" (click)="modalProveedor.set(false)">Cancelar</button>
+        <button type="submit" class="btn-primario">Guardar</button>
+      </div>
+    </form>
+  </app-modal>
+}

@@ -1,0 +1,357 @@
+<!-- ===================== PORTADA ===================== -->
+<section class="relative overflow-hidden border-b border-default bg-gradient-to-br from-kraft-50 via-washi to-shu-50">
+
+  <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-10 md:grid-cols-2 md:py-16">
+    <div>
+      @if (suc.elegida(); as s) {
+        <span class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium"
+              [class]="s.abierta_ahora ? 'bg-success-soft text-fg-success-strong' : 'bg-danger-soft text-fg-danger-strong'">
+          <span class="h-2 w-2 rounded-full" [class]="s.abierta_ahora ? 'animate-pulse bg-success' : 'bg-danger'"></span>
+          {{ s.abierta_ahora ? s.nombre.replace('Ichi Coffee ', '') + ' abierta hasta las ' + s.hora_cierre : s.nombre.replace('Ichi Coffee ', '') + ' abre a las ' + s.hora_apertura }}
+        </span>
+      }
+      <h1 class="mt-5 font-display text-4xl leading-[1.15] font-extrabold text-heading sm:text-5xl lg:text-6xl">
+        ¿Qué se te<br /><span class="relative text-brand">antoja hoy?<svg class="absolute -bottom-2 left-0 w-full text-kraft" viewBox="0 0 200 12" preserveAspectRatio="none"><path d="M2 9c40-6 120-8 196-3" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span>
+      </h1>
+      <p class="mt-6 max-w-md text-lg leading-relaxed text-body">Pide aquí, paga en línea y recógelo sin hacer fila. O te lo llevamos desde la sucursal más cercana a tu casa.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#menu" class="btn-primario !px-6 !py-3 !text-base">Ver el menú</a>
+        @if (destacado(); as d) {
+          <button type="button" (click)="verDetalle(d)" class="btn-secundario !px-6 !py-3 !text-base">Probar el especial</button>
+        }
+      </div>
+      <ol class="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-default pt-6">
+        <li><span class="grid h-9 w-9 place-items-center rounded-full bg-brand-soft text-base font-bold text-fg-brand">1</span><p class="mt-1 text-sm font-medium text-heading">Elige</p><p class="text-xs text-body-subtle">bebidas y postres</p></li>
+        <li><span class="grid h-9 w-9 place-items-center rounded-full bg-brand-soft text-base font-bold text-fg-brand">2</span><p class="mt-1 text-sm font-medium text-heading">Paga en línea</p><p class="text-xs text-body-subtle">o al recoger</p></li>
+        <li><span class="grid h-9 w-9 place-items-center rounded-full bg-brand-soft text-base font-bold text-fg-brand">3</span><p class="mt-1 text-sm font-medium text-heading">Recoge o recibe</p><p class="text-xs text-body-subtle">sin fila, sin espera</p></li>
+      </ol>
+    </div>
+
+    <!-- Producto destacado -->
+    @if (destacado(); as d) {
+      <div class="relative mx-auto w-full max-w-xs pb-16 sm:max-w-md">
+        <div class="relative aspect-square">
+          <div class="absolute inset-[8%] rounded-full bg-kraft-100"></div>
+          <svg class="absolute inset-0 h-full w-full text-kraft-400" viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="500 53" transform="rotate(-70 100 100)" />
+          </svg>
+          <img [src]="d.imagen_url | imagen" [alt]="d.nombre" class="absolute inset-[16%] h-[68%] w-[68%] object-contain drop-shadow-xl" />
+          @if (d.en_promocion) {
+            <span class="absolute top-4 right-4 grid h-20 w-20 rotate-12 place-items-center rounded-full bg-brand text-center font-display leading-none text-white shadow-lg ring-4 ring-washi">
+              <span><span class="block text-xs">Promo</span><span class="block text-xl font-extrabold">-{{ descuento(d) }}%</span></span>
+            </span>
+          }
+        </div>
+        <div class="absolute bottom-0 left-1/2 flex w-[90%] -translate-x-1/2 items-center gap-3 rounded-base border border-default bg-neutral-primary-soft p-4 shadow-lg">
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-medium tracking-wider text-fg-brand uppercase">{{ d.en_promocion ? 'Promoción de temporada' : 'El favorito' }}</p>
+            <p class="truncate font-display text-lg font-semibold text-heading">{{ d.nombre }}</p>
+            <p class="text-sm">
+              <span class="font-bold text-heading">{{ d.precio_vigente | currency: 'MXN' : 'symbol-narrow' }}</span>
+              @if (d.en_promocion) { <span class="ml-1 text-body-subtle line-through">{{ d.precio | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</span> }
+            </p>
+          </div>
+          <button type="button" class="btn-primario shrink-0" [disabled]="!d.disponibles" (click)="agregar(d)">Agregar</button>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- ===================== MENÚ ===================== -->
+<section id="menu" class="mx-auto max-w-7xl scroll-mt-28 px-4 pt-12">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="text-xs font-semibold tracking-[0.25em] text-kraft-700 uppercase">Menú</p>
+      <h2 class="mt-1 font-display text-3xl font-extrabold text-heading md:text-4xl">Nuestro menú</h2>
+    </div>
+    <p class="text-sm text-body-subtle">Disponibilidad en <span class="font-medium text-heading">{{ suc.elegida()?.nombre?.replace('Ichi Coffee ', '') }}</span></p>
+  </div>
+
+  <!-- Barra: buscar, ordenar y (en celular) filtros -->
+  <div class="mt-6 flex flex-wrap gap-3">
+    <div class="relative min-w-56 flex-1">
+      <div class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3">
+        <svg class="h-4 w-4 text-body" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="m21 21-4.5-4.5M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"/></svg>
+      </div>
+      <input type="search" [ngModel]="filtros().texto" (ngModelChange)="filtrar('texto', $event)" class="campo !py-3 ps-9" placeholder="Busca latte, matcha, pastel…" />
+    </div>
+    <select [ngModel]="filtros().orden" (ngModelChange)="filtrar('orden', $event)" class="campo !w-auto !py-3" aria-label="Ordenar">
+      @for (o of ordenes; track o.valor) { <option [value]="o.valor">{{ o.texto }}</option> }
+    </select>
+    <button type="button" (click)="filtrosMovil.set(true)" class="btn-secundario !py-3 lg:hidden">
+      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10m-7 6h4"/></svg>
+      Filtros
+      @if (activos()) { <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-xs text-white">{{ activos() }}</span> }
+    </button>
+  </div>
+
+  <!-- Celular: categorías en fila -->
+  <div class="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden">
+    <button type="button" (click)="filtrar('categoriaId', null)" class="shrink-0 rounded-full border px-4 py-2 text-sm font-medium"
+            [class]="!filtros().categoriaId ? 'border-sumi bg-sumi text-washi' : 'border-default-medium bg-neutral-primary-soft text-body'">Todo</button>
+    @for (c of categorias(); track c.id) {
+      <button type="button" (click)="filtrar('categoriaId', c.id)" class="shrink-0 rounded-full border px-4 py-2 text-sm font-medium"
+              [class]="filtros().categoriaId === c.id ? 'border-sumi bg-sumi text-washi' : 'border-default-medium bg-neutral-primary-soft text-body'">{{ c.nombre }}</button>
+    }
+  </div>
+
+  <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <!-- Escritorio: filtros a la izquierda -->
+    <aside class="hidden lg:block">
+      <div class="sticky top-28"><ng-container *ngTemplateOutlet="panelFiltros" /></div>
+    </aside>
+
+    <div>
+      <!-- Filtros activos -->
+      @if (activos()) {
+        <div class="mb-4 flex flex-wrap items-center gap-2">
+          @if (filtros().categoriaId) { <span class="chip bg-neutral-tertiary py-1 text-heading">{{ nombreCategoria(filtros().categoriaId) }} <button (click)="filtrar('categoriaId', null)" aria-label="Quitar">✕</button></span> }
+          @if (filtros().tipo) { <span class="chip bg-neutral-tertiary py-1 text-heading">{{ filtros().tipo === 'PREPARADO' ? 'Para tomar' : 'Para llevar a casa' }} <button (click)="filtrar('tipo', '')" aria-label="Quitar">✕</button></span> }
+          @if (filtros().precioMax) { <span class="chip bg-neutral-tertiary py-1 text-heading">Hasta {{ filtros().precioMax | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }} <button (click)="filtrar('precioMax', null)" aria-label="Quitar">✕</button></span> }
+          @if (filtros().soloPromo) { <span class="chip bg-neutral-tertiary py-1 text-heading">En promoción <button (click)="filtrar('soloPromo', false)" aria-label="Quitar">✕</button></span> }
+          @if (filtros().soloDisponibles) { <span class="chip bg-neutral-tertiary py-1 text-heading">Disponibles <button (click)="filtrar('soloDisponibles', false)" aria-label="Quitar">✕</button></span> }
+          @if (filtros().minCalificacion) { <span class="chip bg-neutral-tertiary py-1 text-heading">4★ o más <button (click)="filtrar('minCalificacion', 0)" aria-label="Quitar">✕</button></span> }
+          <button type="button" (click)="limpiar()" class="text-sm font-medium text-fg-brand hover:underline">Limpiar todo</button>
+        </div>
+      }
+
+      @if (cargando()) {
+        <div class="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3">
+          @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+            <div class="animate-pulse rounded-base border border-default bg-neutral-primary-soft"><div class="aspect-square bg-neutral-tertiary"></div><div class="space-y-2 p-4"><div class="h-3 w-1/3 rounded bg-neutral-tertiary"></div><div class="h-4 w-2/3 rounded bg-neutral-tertiary"></div></div></div>
+          }
+        </div>
+      } @else {
+        @let lista = productos() | productosFilter: filtros();
+        <p class="mb-3 text-sm text-body-subtle">{{ lista.length }} {{ lista.length === 1 ? 'producto' : 'productos' }}</p>
+        <div class="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3">
+          @for (p of lista; track p.id) {
+            <article class="group relative flex flex-col overflow-hidden rounded-base border border-default bg-neutral-primary-soft shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+              <button type="button" (click)="verDetalle(p)" class="relative block aspect-square overflow-hidden bg-kraft-50" [attr.aria-label]="'Ver ' + p.nombre">
+                <img [src]="p.imagen_url | imagen" [alt]="p.nombre" loading="lazy"
+                     class="relative h-full w-full object-contain p-5 transition duration-300 group-hover:scale-105" [class.grayscale]="!p.disponibles" />
+                <span class="absolute top-2 left-2 flex flex-col items-start gap-1">
+                  @if (p.en_promocion) { <span class="chip bg-brand text-white">-{{ descuento(p) }}%</span> }
+                  @if (masVendidos().includes(p.id) && p.vendidos) { <span class="chip bg-amber-100 text-amber-800">★ Más pedido</span> }
+                </span>
+                @if (!p.disponibles) {
+                  <span class="absolute inset-x-2 bottom-2 rounded-sm bg-neutral-primary-soft/95 py-1 text-center text-xs font-medium text-fg-danger">Agotado aquí</span>
+                } @else if (p.disponibles <= 5) {
+                  <span class="absolute bottom-2 left-2 chip bg-warning-soft text-fg-warning">¡Quedan {{ p.disponibles }}!</span>
+                }
+              </button>
+              <div class="flex flex-1 flex-col p-3 sm:p-4">
+                <p class="text-[11px] font-medium tracking-wider text-kraft-700 uppercase">{{ p.categoria }}</p>
+                <h3 class="mt-1 cursor-pointer font-display text-base leading-snug font-semibold text-heading hover:text-fg-brand sm:text-lg" (click)="verDetalle(p)">{{ p.nombre }}</h3>
+                <div class="mt-1.5 flex items-center gap-1 text-xs">
+                  @if (p.num_resenas) {
+                    <svg class="h-3.5 w-3.5 text-fg-yellow" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
+                    <span class="font-medium text-heading">{{ p.calificacion }}</span><span class="text-body-subtle">({{ p.num_resenas }})</span>
+                  } @else {
+                    <span class="text-body-subtle">Sin reseñas aún</span>
+                  }
+                </div>
+                <div class="mt-auto flex items-end justify-between gap-2 pt-3">
+                  <div>
+                    <p class="text-lg font-bold text-heading">{{ p.precio_vigente | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</p>
+                    @if (p.en_promocion) { <p class="text-xs text-body-subtle line-through">{{ p.precio | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</p> }
+                  </div>
+                  <button type="button" (click)="agregar(p)" [disabled]="!p.disponibles" [attr.aria-label]="'Agregar ' + p.nombre"
+                          class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-sm transition hover:bg-brand-strong focus:ring-4 focus:ring-brand-medium disabled:bg-disabled disabled:text-fg-disabled disabled:shadow-none">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                </div>
+              </div>
+            </article>
+          } @empty {
+            <div class="col-span-full rounded-base border border-dashed border-default-strong py-16 text-center">
+              <svg class="mx-auto h-12 w-12 text-kraft-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V8Zm11 1h1.5a2.5 2.5 0 0 1 0 5H16M8 2v3m3-3v3m3-3v3"/></svg>
+              <p class="mt-2 font-medium text-heading">No encontramos productos con esos filtros</p>
+              <button type="button" (click)="limpiar(); filtrar('texto', '')" class="mt-4 btn-secundario">Quitar filtros</button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PANEL DE FILTROS (escritorio y celular) ===================== -->
+<ng-template #panelFiltros>
+  <div class="space-y-6">
+    <div>
+      <h3 class="mb-2 text-sm font-semibold text-heading">Categorías</h3>
+      <ul class="space-y-1 text-sm">
+        <li>
+          <button type="button" (click)="filtrar('categoriaId', null)" class="flex w-full items-center justify-between rounded-base px-3 py-2"
+                  [class]="!filtros().categoriaId ? 'bg-sumi font-medium text-washi' : 'text-body hover:bg-neutral-tertiary'">Todo <span class="text-xs opacity-70">{{ productos().length }}</span></button>
+        </li>
+        @for (c of categorias(); track c.id) {
+          <li>
+            <button type="button" (click)="filtrar('categoriaId', c.id)" class="flex w-full items-center justify-between rounded-base px-3 py-2"
+                    [class]="filtros().categoriaId === c.id ? 'bg-sumi font-medium text-washi' : 'text-body hover:bg-neutral-tertiary'">{{ c.nombre }} <span class="text-xs opacity-70">{{ contar(c.id) }}</span></button>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div>
+      <h3 class="mb-2 text-sm font-semibold text-heading">¿Para cuándo?</h3>
+      <div class="grid grid-cols-3 gap-1 rounded-base bg-neutral-tertiary p-1 text-xs font-medium">
+        @for (t of [{ v: '', l: 'Todo' }, { v: 'PREPARADO', l: 'Tomar ya' }, { v: 'REVENTA', l: 'Para casa' }]; track t.v) {
+          <button type="button" (click)="filtrar('tipo', $any(t.v))" class="rounded-sm px-2 py-1.5"
+                  [class]="filtros().tipo === t.v ? 'bg-neutral-primary-soft text-heading shadow-xs' : 'text-body'">{{ t.l }}</button>
+        }
+      </div>
+    </div>
+
+    <div>
+      <div class="mb-2 flex items-center justify-between text-sm">
+        <h3 class="font-semibold text-heading">Precio máximo</h3>
+        <span class="font-medium text-fg-brand">{{ (filtros().precioMax || precioTope()) | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</span>
+      </div>
+      <input type="range" min="20" [max]="precioTope()" step="5" [ngModel]="filtros().precioMax || precioTope()"
+             (ngModelChange)="filtrar('precioMax', +$event >= precioTope() ? null : +$event)"
+             class="h-2 w-full cursor-pointer appearance-none rounded-full bg-neutral-quaternary accent-brand" aria-label="Precio máximo" />
+    </div>
+
+    <div class="space-y-3">
+      <label class="inline-flex w-full cursor-pointer items-center justify-between">
+        <span class="text-sm font-medium text-heading">Solo promociones</span>
+        <input type="checkbox" class="peer sr-only" [ngModel]="filtros().soloPromo" (ngModelChange)="filtrar('soloPromo', $event)" />
+        <div class="peer relative h-5 w-9 rounded-full bg-neutral-quaternary peer-checked:bg-brand peer-focus:ring-4 peer-focus:ring-brand-soft after:absolute after:start-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full"></div>
+      </label>
+      <label class="inline-flex w-full cursor-pointer items-center justify-between">
+        <span class="text-sm font-medium text-heading">Solo disponibles</span>
+        <input type="checkbox" class="peer sr-only" [ngModel]="filtros().soloDisponibles" (ngModelChange)="filtrar('soloDisponibles', $event)" />
+        <div class="peer relative h-5 w-9 rounded-full bg-neutral-quaternary peer-checked:bg-brand peer-focus:ring-4 peer-focus:ring-brand-soft after:absolute after:start-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full"></div>
+      </label>
+      <label class="flex cursor-pointer items-center gap-2">
+        <input type="checkbox" [ngModel]="!!filtros().minCalificacion" (ngModelChange)="filtrar('minCalificacion', $event ? 4 : 0)"
+               class="h-4 w-4 rounded-xs border-default-medium bg-neutral-secondary-medium text-brand focus:ring-2 focus:ring-brand-soft" />
+        <span class="text-sm font-medium text-heading">4 <span class="text-fg-yellow">★</span> o más</span>
+      </label>
+    </div>
+
+    @if (activos()) {
+      <button type="button" (click)="limpiar()" class="btn-secundario w-full">Limpiar filtros</button>
+    }
+  </div>
+</ng-template>
+
+<!-- Celular: filtros en un panel que sube desde abajo (drawer de Flowbite) -->
+@if (filtrosMovil()) {
+  <div class="fixed inset-0 z-50 bg-dark-backdrop/60 lg:hidden" (click)="filtrosMovil.set(false)"></div>
+  <div class="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-2xl border-t border-default bg-neutral-primary-soft p-5 lg:hidden">
+    <div class="mx-auto mb-4 h-1.5 w-10 rounded-full bg-neutral-quaternary"></div>
+    <h3 class="mb-4 font-display text-xl font-semibold text-heading">Filtros</h3>
+    <ng-container *ngTemplateOutlet="panelFiltros" />
+    <button type="button" (click)="filtrosMovil.set(false)" class="btn-primario mt-6 w-full !py-3">Ver {{ (productos() | productosFilter: filtros()).length }} productos</button>
+  </div>
+}
+
+<!-- ===================== DETALLE (modal centrado) ===================== -->
+@if (detalle(); as d) {
+  <app-modal ancho="sm:max-w-4xl" (cerrar)="detalle.set(null)">
+    <div class="grid md:grid-cols-2">
+      <div class="relative aspect-square overflow-hidden bg-kraft-50 md:aspect-auto md:min-h-[26rem]">
+        <svg class="absolute inset-[10%] h-[80%] w-[80%] text-kraft-300" viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-dasharray="500 53" transform="rotate(-70 100 100)" />
+        </svg>
+        <img [src]="d.imagen_url | imagen" [alt]="d.nombre" class="absolute inset-[18%] h-[64%] w-[64%] object-contain drop-shadow-xl" />
+        <span class="absolute top-4 left-4 flex flex-col items-start gap-1">
+          @if (d.en_promocion) { <span class="chip bg-brand text-white">Promoción -{{ descuento(d) }}%</span> }
+          @if (masVendidos().includes(d.id) && d.vendidos) { <span class="chip bg-amber-100 text-amber-800">★ Más pedido</span> }
+        </span>
+      </div>
+
+      <div class="flex flex-col p-5 md:p-8">
+        <p class="text-xs font-medium tracking-wider text-kraft-700 uppercase">{{ d.categoria }} · {{ d.tipo === 'PREPARADO' ? 'Se prepara al momento' : 'Para llevar a casa' }}</p>
+        <h2 class="mt-2 pr-8 font-display text-2xl font-extrabold text-heading md:text-3xl">{{ d.nombre }}</h2>
+        <div class="mt-2 flex items-center gap-2 text-sm">
+          <span class="flex">
+            @for (e of estrellas(d.calificacion); track $index) {
+              <svg class="h-4 w-4" [class]="e ? 'text-fg-yellow' : 'text-neutral-quaternary'" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
+            }
+          </span>
+          <span class="text-body-subtle">{{ d.num_resenas ? d.calificacion + ' · ' + d.num_resenas + ' reseñas' : 'Sé el primero en opinar' }}</span>
+        </div>
+
+        <div class="mt-4 flex items-baseline gap-2">
+          <span class="text-3xl font-bold text-heading">{{ d.precio_vigente | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</span>
+          @if (d.en_promocion) {
+            <span class="text-body-subtle line-through">{{ d.precio | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</span>
+            <span class="chip bg-brand-softer text-fg-brand-strong">Ahorras {{ d.precio - d.precio_vigente | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</span>
+          }
+        </div>
+
+        @if (d.descripcion) { <p class="mt-4 leading-relaxed text-body">{{ d.descripcion }}</p> }
+
+        @if (d.ingredientes?.length) {
+          <div class="mt-4">
+            <p class="mb-1.5 text-xs font-medium tracking-wider text-body-subtle uppercase">Lleva</p>
+            <div class="flex flex-wrap gap-1.5">
+              @for (i of d.ingredientes; track i) { <span class="chip bg-neutral-tertiary py-1 text-heading">{{ i }}</span> }
+            </div>
+          </div>
+        }
+
+        <div class="mt-5 flex items-start gap-3 rounded-base border p-3 text-sm"
+             [class]="d.disponibles ? 'border-success-subtle bg-success-soft text-fg-success-strong' : 'border-danger-subtle bg-danger-soft text-fg-danger-strong'">
+          <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+          @if (d.disponibles) {
+            <span>Disponible en <b>{{ suc.elegida()?.nombre?.replace('Ichi Coffee ', '') }}</b>{{ d.disponibles <= 5 ? ' · solo quedan ' + d.disponibles : '' }}. {{ d.tipo === 'PREPARADO' ? 'Lo preparamos cuando pagas.' : '' }}</span>
+          } @else {
+            <span>Agotado en <b>{{ suc.elegida()?.nombre?.replace('Ichi Coffee ', '') }}</b>. Prueba eligiendo otra sucursal arriba.</span>
+          }
+        </div>
+
+        <div class="mt-auto flex items-center gap-3 pt-6">
+          <div class="flex items-center rounded-base border border-default-medium bg-neutral-secondary-medium">
+            <button type="button" (click)="cambiarCantidad(-1, d.disponibles)" class="h-11 w-10 text-lg text-heading hover:bg-neutral-tertiary-medium" aria-label="Menos">−</button>
+            <span class="w-8 text-center font-medium text-heading">{{ cantidad() }}</span>
+            <button type="button" (click)="cambiarCantidad(1, d.disponibles)" class="h-11 w-10 text-lg text-heading hover:bg-neutral-tertiary-medium" aria-label="Más">+</button>
+          </div>
+          <button type="button" class="btn-primario flex-1 !py-3 !text-base" [disabled]="!d.disponibles" (click)="agregar(d, cantidad())">
+            Agregar · {{ d.precio_vigente * cantidad() | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}
+          </button>
+        </div>
+        @if (d.disponibles) {
+          <button type="button" (click)="irAlCarrito(d)" class="mt-3 text-center text-sm font-medium text-fg-brand hover:underline">Agregar e ir a pagar →</button>
+        }
+      </div>
+    </div>
+
+    <!-- Reseñas -->
+    <div class="border-t border-default bg-neutral-secondary-soft p-5 md:p-8">
+      <h3 class="font-display text-xl font-semibold text-heading">Lo que dicen</h3>
+      @if (d.resenas?.length) {
+        <ul class="mt-4 grid gap-3 md:grid-cols-2">
+          @for (r of d.resenas; track $index) {
+            <li class="rounded-base border border-default bg-neutral-primary-soft p-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="flex">
+                  @for (e of estrellas(r.calificacion); track $index) {
+                    <svg class="h-4 w-4" [class]="e ? 'text-fg-yellow' : 'text-neutral-quaternary'" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
+                  }
+                </span>
+                <span class="text-xs text-body-subtle">{{ r.creado_en | date: 'd MMM y' }}</span>
+              </div>
+              @if (r.comentario) { <p class="mt-2 text-sm text-heading">{{ r.comentario }}</p> }
+              <p class="mt-2 text-xs font-medium text-body-subtle">{{ r.cliente }} · compra verificada</p>
+              @if (r.respuesta) {
+                <div class="mt-3 flex gap-2 rounded-sm bg-kraft-50 p-3 text-sm">
+                  <img src="assets/marca/logo.webp" alt="" class="h-6 w-6 shrink-0" aria-hidden="true" />
+                  <p class="text-body"><b class="text-heading">Ichi Coffee:</b> {{ r.respuesta }}</p>
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="mt-2 text-sm text-body-subtle">Aún no hay reseñas. Después de recibir tu pedido podrás calificarlo desde "Mis pedidos".</p>
+      }
+    </div>
+  </app-modal>
+}

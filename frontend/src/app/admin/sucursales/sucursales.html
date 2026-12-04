@@ -1,0 +1,70 @@
+<div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+  <div>
+    <h1 class="text-2xl font-bold">Sucursales</h1>
+    <p class="text-sm text-sumi-500">Sedes de Ichi Coffee en León, Gto.</p>
+  </div>
+  <button class="btn-primario" (click)="nueva()">+ Nueva sucursal</button>
+</div>
+
+<!-- Diseño en tarjetas (no tabla) -->
+<div class="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+  @for (s of dataSource(); track s.id) {
+    <article class="tarjeta flex flex-col overflow-hidden" [class.opacity-60]="!s.activo">
+      <div class="relative h-24 bg-gradient-to-br from-sumi to-sumi-700 p-4 text-kraft-100">
+        <p class="text-xs uppercase tracking-wider text-kraft">Sucursal</p>
+        <h2 class="text-xl font-extrabold">{{ s.nombre.replace('Ichi Coffee ', '') }}</h2>
+        <span class="chip absolute right-3 top-3"
+              [class]="!s.activo ? 'bg-sumi-200 text-sumi-600' : s.abierta_ahora ? 'bg-matcha text-white' : 'bg-white/20 text-kraft-100'">
+          {{ !s.activo ? 'Inactiva' : s.abierta_ahora ? 'Abierta ahora' : 'Cerrada ahora' }}
+        </span>
+      </div>
+      <div class="flex-1 space-y-2 p-4 text-sm">
+        <p class="flex gap-2"><span>📍</span><span>{{ s.direccion }}, CP {{ s.codigo_postal }}, {{ s.ciudad }}</span></p>
+        <p class="flex gap-2"><span>📞</span><span>{{ s.telefono }}</span></p>
+        <p class="flex gap-2"><span>🕖</span><span>{{ s.hora_apertura }} a {{ s.hora_cierre }}</span></p>
+        <p class="flex gap-2"><span>👤</span><span>{{ s.gerente || 'Sin gerente asignado' }}</span></p>
+        <div class="flex gap-2 pt-2">
+          <span class="chip bg-kraft-100 text-sumi-700">Envío {{ s.costo_envio | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }} + {{ s.costo_km | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}/km · hasta {{ s.radio_km }} km</span>
+          @if (s.alertas) { <span class="chip bg-shu/10 text-shu">{{ s.alertas }} alertas de stock</span> }
+        </div>
+      </div>
+      <div class="flex border-t border-sumi-100 text-sm font-semibold">
+        <button class="flex-1 py-3 text-sumi-700 hover:bg-kraft-100/50" (click)="editar(s)">Editar</button>
+        <button class="flex-1 border-l border-sumi-100 py-3 hover:bg-kraft-100/50" [class]="s.activo ? 'text-shu' : 'text-matcha'" (click)="cambiarEstado(s)">
+          {{ s.activo ? 'Desactivar' : 'Reactivar' }}
+        </button>
+      </div>
+    </article>
+  }
+</div>
+
+@if (modal()) {
+  <app-modal [titulo]="editandoId ? 'Editar sucursal' : 'Nueva sucursal'" subtitulo="Al crear una sucursal, su inventario empieza en 0." ancho="sm:max-w-2xl" (cerrar)="modal.set(false)">
+    <form [formGroup]="formulario" (ngSubmit)="guardar()" class="grid gap-3 sm:grid-cols-2">
+      <div class="sm:col-span-2"><label class="etiqueta">Nombre *</label><input formControlName="nombre" class="campo" /></div>
+      <div class="sm:col-span-2"><label class="etiqueta">Dirección *</label><input formControlName="direccion" class="campo" placeholder="Calle, número y colonia" /></div>
+      <div><label class="etiqueta">Código postal *</label><input formControlName="codigo_postal" class="campo" /></div>
+      <div><label class="etiqueta">Teléfono (10 dígitos) *</label><input formControlName="telefono" class="campo" /></div>
+      <div><label class="etiqueta">Abre *</label><input type="time" formControlName="hora_apertura" class="campo" /></div>
+      <div><label class="etiqueta">Cierra *</label><input type="time" formControlName="hora_cierre" class="campo" /></div>
+      <div class="sm:col-span-2">
+        <label class="etiqueta">Ubicación en el mapa *</label>
+        <app-mapa [latitud]="formulario.value.latitud" [longitud]="formulario.value.longitud" (cambio)="marcar($event)" />
+      </div>
+      <div class="rounded-base border border-default bg-neutral-secondary-soft p-4 sm:col-span-2">
+        <p class="text-sm font-medium text-heading">Envío a domicilio</p>
+        <p class="mt-0.5 text-xs text-body-subtle">Costo = tarifa base + costo por km de distancia. Fuera del radio no se envía (el cliente puede recoger).</p>
+        <div class="mt-3 grid gap-3 sm:grid-cols-3">
+          <div><label class="etiqueta">Tarifa base *</label><input type="number" min="0" formControlName="costo_envio" class="campo" /></div>
+          <div><label class="etiqueta">Por km *</label><input type="number" min="0" step="0.5" formControlName="costo_km" class="campo" /></div>
+          <div><label class="etiqueta">Radio máx. (km) *</label><input type="number" min="0.5" step="0.5" formControlName="radio_km" class="campo" /></div>
+        </div>
+        <p class="mt-3 text-xs text-body">Ejemplo: a 1 km cobra <b>{{ ejemploEnvio(1) | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</b>, a 3 km <b>{{ ejemploEnvio(3) | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</b>, a 5 km <b>{{ ejemploEnvio(5) | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</b>.</p>
+      </div>
+      <div class="flex justify-end gap-2 border-t border-sumi-200 pt-4 sm:col-span-2">
+        <button type="button" class="btn-secundario" (click)="modal.set(false)">Cancelar</button>
+        <button type="submit" class="btn-primario">Guardar</button>
+      </div>
+    </form>
+  </app-modal>
+}

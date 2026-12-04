@@ -1,0 +1,652 @@
+-- =====================================================================
+--  ICHI COFFEE · Datos de prueba (ejecutar después de 01_esquema.sql)
+--  Contraseña de todos los usuarios: Ichi2026!
+--  Las fechas son relativas al momento de carga: siempre hay pedidos "de hoy".
+-- =====================================================================
+SET NAMES utf8mb4;
+USE ichi_coffee;
+SET @pwd := 'scrypt:32768:8:1$KnClWsQwehMGhEjL$79e868c6da2072d6827d406f064079f1dd988d01ffeda812abb367ccef7a27173fa2a8f84b490b6edb46036f795636ba1e72f7166075d5111b0658cd4df4ce39';
+
+INSERT INTO roles (id, nombre, descripcion) VALUES
+(1,'Admin','Acceso total'), (2,'Gerente','Administra su sucursal'),
+(3,'Barista','Opera la barra de su sucursal'), (4,'Cliente','Compra en la tienda en línea');
+
+INSERT INTO sucursales (id, nombre, direccion, codigo_postal, telefono, hora_apertura, hora_cierre, latitud, longitud, costo_envio, costo_km, radio_km) VALUES
+(1,'Ichi Coffee Centro Histórico','Calle Madero 402, Zona Centro','37000','4772345678','07:00','21:00',21.122100,-101.681400,25,7,27),
+(2,'Ichi Coffee Campestre','Blvd. Campestre 1520, Jardines del Moral','37160','4775551234','07:00','21:00',21.149000,-101.693000,25,7,27),
+(3,'Ichi Coffee Plaza Mayor','Blvd. Juan Alonso de Torres 2002, Valle del Campestre','37150','4779876543','08:00','22:00',21.161000,-101.695500,25,7,27);
+
+-- 3 Admin, 3 Gerentes, 3 Baristas (uno por sucursal) y 6 Clientes
+INSERT INTO usuarios (id, rol_id, sucursal_id, nombre, apellidos, email, telefono, password_hash) VALUES
+(1,1,NULL,'Mariana','Torres Gil','admin@ichicoffee.mx','4770000001',@pwd),
+(2,1,NULL,'Ernesto','Vidal Campos','admin2@ichicoffee.mx','4770000002',@pwd),
+(3,1,NULL,'Paola','Ibáñez Rivas','admin3@ichicoffee.mx','4770000003',@pwd),
+(4,2,1,'Ricardo','Peña Ochoa','gerente.centro@ichicoffee.mx','4770000004',@pwd),
+(5,2,2,'Claudia','Ramírez León','gerente.campestre@ichicoffee.mx','4770000005',@pwd),
+(6,2,3,'Roberto','Garza Medina','gerente.plaza@ichicoffee.mx','4770000006',@pwd),
+(7,3,1,'Valeria','Cruz Méndez','barista.centro@ichicoffee.mx','4770000007',@pwd),
+(8,3,2,'Camila','Ríos Duarte','barista.campestre@ichicoffee.mx','4770000008',@pwd),
+(9,3,3,'Andrés','Molina Paz','barista.plaza@ichicoffee.mx','4770000009',@pwd),
+(10,4,NULL,'Ana','López Vega','ana.lopez@correo.com','4771112222',@pwd),
+(11,4,NULL,'Luis','Martínez Soto','luis.martinez@correo.com','4772223333',@pwd),
+(12,4,NULL,'Sofía','Hernández Ruiz','sofia.hernandez@correo.com','4773334444',@pwd),
+(13,4,NULL,'Diego','Ramírez Luna','diego.ramirez@correo.com','4774445555',@pwd),
+(14,4,NULL,'Fernanda','Castillo Núñez','fernanda.castillo@correo.com','4775556666',@pwd),
+(15,4,NULL,'Miguel','Rojas Aguirre','miguel.rojas@correo.com','4776667777',@pwd);
+
+UPDATE usuarios SET acepto_terminos_en = creado_en WHERE rol_id = 4;   -- los clientes de prueba ya aceptaron
+
+INSERT INTO direcciones (id, usuario_id, alias, calle, colonia, codigo_postal, referencias, latitud, longitud, es_principal) VALUES
+(1,10,'Casa','Av. Cerro Gordo 412','Lomas del Campestre','37150','Portón negro',21.168000,-101.706000,1),
+(2,11,'Casa','Calle Pino Suárez 210','Zona Centro','37000',NULL,21.123800,-101.679000,1),
+(3,12,'Oficina','Blvd. Adolfo López Mateos 2101','Obregón','37320','Piso 3',21.130000,-101.662000,1),
+(4,13,'Casa','Calle Hacienda del Moral 88','Jardines del Moral','37160',NULL,21.151500,-101.690500,1),
+(5,14,'Casa','Calle Madero 615','Zona Centro','37000','Edificio azul, depto 4',21.122500,-101.677000,1),
+(6,15,'Trabajo','Blvd. Campestre 2300','Lomas del Campestre','37150','Recepción',21.158000,-101.701000,1);
+
+INSERT INTO categorias (id, nombre, descripcion, orden) VALUES
+(1,'Café','Bebidas a base de espresso',1), (2,'Té','Tés y lattes de té',2),
+(3,'Malteadas','Bebidas frías con helado artesanal',3), (4,'Pasteles','Repostería por rebanada',4),
+(5,'Termos','Termos y vasos reutilizables Ichi Coffee',5);
+
+-- 8 preparados (con receta) + 4 de reventa (piezas). Promo: Malteada de Vainilla a $65.
+INSERT INTO productos (id, categoria_id, nombre, descripcion, tipo, precio, precio_promo, promo_fin, costo, imagen_url) VALUES
+(1,1,'Espresso','Shot doble de espresso','PREPARADO',38,NULL,NULL,NULL,'/assets/productos/espresso.webp'),
+(2,1,'Americano 12 oz','Espresso alargado con agua caliente','PREPARADO',45,NULL,NULL,NULL,'/assets/productos/americano.webp'),
+(3,1,'Latte 12 oz','Espresso con leche vaporizada','PREPARADO',58,NULL,NULL,NULL,'/assets/productos/latte.webp'),
+(4,1,'Capuchino 12 oz','Espresso, leche y abundante espuma','PREPARADO',58,NULL,NULL,NULL,'/assets/productos/capuchino.webp'),
+(5,2,'Matcha Latte 12 oz','Matcha japonés con leche','PREPARADO',68,NULL,NULL,NULL,'/assets/productos/matcha.webp'),
+(6,2,'Chai Latte 12 oz','Té chai especiado con leche','PREPARADO',62,NULL,NULL,NULL,'/assets/productos/chai.webp'),
+(7,3,'Malteada de Vainilla 16 oz','Helado de vainilla y leche','PREPARADO',75,65,NOW() + INTERVAL 10 DAY,NULL,'/assets/productos/malteada-vainilla.webp'),
+(8,3,'Malteada Espresso y Cacao 16 oz','Helado, espresso y cacao','PREPARADO',85,NULL,NULL,NULL,'/assets/productos/malteada-espresso.webp'),
+(9,4,'Pastel de Zanahoria','Rebanada con betún de queso crema','REVENTA',75,NULL,NULL,28,'/assets/productos/pastel-zanahoria.webp'),
+(10,4,'Cheesecake de Frutos Rojos','Rebanada horneada','REVENTA',78,NULL,NULL,30,'/assets/productos/cheesecake.webp'),
+(11,5,'Termo Acero 500 ml','Termo de acero inoxidable, mantiene 12 h','REVENTA',320,NULL,NULL,160,'/assets/productos/termo.webp'),
+(12,5,'Vaso Térmico 12 oz','Vaso reutilizable color crema','REVENTA',248,NULL,NULL,120,'/assets/productos/vaso-termico.webp'),
+-- Nuevos: 4 por categoría
+(13,1,'Moka 12 oz','Espresso, cacao y leche vaporizada','PREPARADO',65,NULL,NULL,NULL,'/assets/productos/moka.webp'),
+(14,1,'Caramel Macchiato 12 oz','Leche con vainilla, espresso y caramelo','PREPARADO',68,NULL,NULL,NULL,'/assets/productos/caramel-macchiato.webp'),
+(15,1,'Flat White 8 oz','Doble espresso con leche microespumada','PREPARADO',55,NULL,NULL,NULL,'/assets/productos/flat-white.webp'),
+(16,1,'Latte de Avellana 12 oz','Latte con jarabe de avellana','PREPARADO',64,NULL,NULL,NULL,'/assets/productos/latte-avellana.webp'),
+(17,2,'Hojicha Latte 12 oz','Té verde tostado japonés con leche','PREPARADO',66,NULL,NULL,NULL,'/assets/productos/hojicha-latte.webp'),
+(18,2,'Té Verde Sencha 12 oz','Té verde japonés en infusión','PREPARADO',42,NULL,NULL,NULL,'/assets/productos/te-sencha.webp'),
+(19,2,'Té de Jazmín 12 oz','Té verde aromatizado con flor de jazmín','PREPARADO',42,NULL,NULL,NULL,'/assets/productos/te-jazmin.webp'),
+(20,2,'Chai Latte Helado 16 oz','Chai especiado con leche fría','PREPARADO',66,NULL,NULL,NULL,'/assets/productos/chai-helado.webp'),
+(21,3,'Malteada de Chocolate 16 oz','Helado de vainilla, leche y cacao','PREPARADO',78,NULL,NULL,NULL,'/assets/productos/malteada-chocolate.webp'),
+(22,3,'Malteada de Matcha 16 oz','Helado de vainilla, leche y matcha','PREPARADO',85,NULL,NULL,NULL,'/assets/productos/malteada-matcha.webp'),
+(23,3,'Malteada de Fresa 16 oz','Helado de vainilla, leche y puré de fresa','PREPARADO',78,NULL,NULL,NULL,'/assets/productos/malteada-fresa.webp'),
+(24,3,'Malteada de Caramelo 16 oz','Helado de vainilla, leche y caramelo','PREPARADO',80,NULL,NULL,NULL,'/assets/productos/malteada-caramelo.webp'),
+(25,4,'Pastel de Chocolate','Rebanada de chocolate con ganache','REVENTA',78,NULL,NULL,30,'/assets/productos/pastel-chocolate.webp'),
+(26,4,'Pastel Tres Leches','Rebanada bañada en tres leches','REVENTA',72,NULL,NULL,27,'/assets/productos/pastel-tres-leches.webp'),
+(27,4,'Roll de Matcha','Rollo esponjoso de matcha relleno de crema','REVENTA',80,NULL,NULL,32,'/assets/productos/roll-matcha.webp'),
+(28,4,'Pay de Limón','Rebanada con base de galleta','REVENTA',65,NULL,NULL,24,'/assets/productos/pay-limon.webp'),
+(29,5,'Termo Acero 750 ml','Termo de doble pared, mantiene 12 h','REVENTA',380,NULL,NULL,190,'/assets/productos/termo-750.webp'),
+(30,5,'Tumbler de Vidrio 450 ml','Vaso de vidrio con tapa y popote','REVENTA',280,NULL,NULL,135,'/assets/productos/tumbler-vidrio.webp'),
+(31,5,'Taza de Cerámica Ichi 350 ml','Taza de cerámica esmaltada con el sello','REVENTA',190,NULL,NULL,85,'/assets/productos/taza-ceramica.webp'),
+(32,5,'Termo de Viaje con Asa 500 ml','Termo con asa y tapa antiderrame','REVENTA',340,NULL,NULL,165,'/assets/productos/termo-viaje.webp');
+
+-- Pasos de preparación (se muestran en Recetas y en el ticket de la Barra)
+UPDATE productos SET preparacion = '1. Moler 18 g de café.\n2. Compactar en el portafiltro.\n3. Extraer 25-30 segundos.\n4. Servir en vaso de 12 oz y tapar.' WHERE id = 1;
+UPDATE productos SET preparacion = '1. Extraer un espresso doble (18 g).\n2. Agregar 200 ml de agua caliente.\n3. Tapar y entregar.' WHERE id = 2;
+UPDATE productos SET preparacion = '1. Extraer un espresso doble (18 g).\n2. Vaporizar 240 ml de leche a 65 °C.\n3. Verter la leche con poca espuma.\n4. Tapar y entregar.' WHERE id = 3;
+UPDATE productos SET preparacion = '1. Extraer un espresso doble (18 g).\n2. Vaporizar 180 ml de leche con abundante espuma.\n3. Verter y coronar con espuma.\n4. Tapar y entregar.' WHERE id = 4;
+UPDATE productos SET preparacion = '1. Batir 4 g de matcha con 30 ml de agua caliente.\n2. Vaporizar 240 ml de leche.\n3. Verter la leche sobre el matcha.\n4. Tapar y entregar.' WHERE id = 5;
+UPDATE productos SET preparacion = '1. Servir 120 ml de concentrado de chai.\n2. Vaporizar 150 ml de leche.\n3. Mezclar, tapar y entregar.' WHERE id = 6;
+UPDATE productos SET preparacion = '1. Licuar 220 g de helado, 120 ml de leche y 20 ml de jarabe de vainilla.\n2. Servir en vaso frío de 16 oz.\n3. Tapar y entregar.' WHERE id = 7;
+UPDATE productos SET preparacion = '1. Extraer un espresso doble (18 g) y enfriar.\n2. Licuar 220 g de helado, el espresso y 15 g de cacao.\n3. Servir en vaso frío de 16 oz, tapar y entregar.' WHERE id = 8;
+UPDATE productos SET preparacion = '1. Disolver 15 g de cacao en el espresso doble (18 g).\n2. Vaporizar 200 ml de leche.\n3. Verter la leche sobre el chocolate con espresso.\n4. Tapar y entregar.' WHERE id = 13;
+UPDATE productos SET preparacion = '1. Poner 10 ml de jarabe de vainilla en el vaso.\n2. Vaporizar 220 ml de leche y verterla.\n3. Agregar el espresso doble (18 g) encima.\n4. Decorar con 20 ml de caramelo en rejilla, tapar y entregar.' WHERE id = 14;
+UPDATE productos SET preparacion = '1. Extraer un espresso doble (18 g).\n2. Vaporizar 150 ml de leche con espuma muy fina.\n3. Verter haciendo arte latte.\n4. Tapar y entregar.' WHERE id = 15;
+UPDATE productos SET preparacion = '1. Poner 20 ml de jarabe de avellana en el vaso.\n2. Extraer un espresso doble (18 g) sobre el jarabe.\n3. Vaporizar 220 ml de leche y verterla.\n4. Tapar y entregar.' WHERE id = 16;
+UPDATE productos SET preparacion = '1. Batir 6 g de hojicha con 30 ml de agua caliente.\n2. Vaporizar 240 ml de leche.\n3. Verter la leche sobre la hojicha.\n4. Tapar y entregar.' WHERE id = 17;
+UPDATE productos SET preparacion = '1. Calentar agua a 75 °C (no hirviendo).\n2. Infusionar 4 g de sencha en 300 ml de agua por 2 minutos.\n3. Colar, servir, tapar y entregar.' WHERE id = 18;
+UPDATE productos SET preparacion = '1. Calentar agua a 80 °C.\n2. Infusionar 4 g de té de jazmín en 300 ml de agua por 3 minutos.\n3. Colar, servir, tapar y entregar.' WHERE id = 19;
+UPDATE productos SET preparacion = '1. Servir hielo en el vaso frío de 16 oz.\n2. Agregar 120 ml de concentrado de chai.\n3. Completar con 150 ml de leche fría.\n4. Mezclar, tapar y entregar.' WHERE id = 20;
+UPDATE productos SET preparacion = '1. Licuar 220 g de helado, 120 ml de leche y 20 g de cacao.\n2. Servir en vaso frío de 16 oz.\n3. Tapar y entregar.' WHERE id = 21;
+UPDATE productos SET preparacion = '1. Licuar 220 g de helado, 120 ml de leche y 6 g de matcha.\n2. Servir en vaso frío de 16 oz.\n3. Tapar y entregar.' WHERE id = 22;
+UPDATE productos SET preparacion = '1. Licuar 220 g de helado, 100 ml de leche y 60 ml de puré de fresa.\n2. Servir en vaso frío de 16 oz.\n3. Tapar y entregar.' WHERE id = 23;
+UPDATE productos SET preparacion = '1. Licuar 220 g de helado, 120 ml de leche y 20 ml de caramelo.\n2. Decorar el vaso con 10 ml de caramelo.\n3. Servir en vaso frío de 16 oz, tapar y entregar.' WHERE id = 24;
+
+INSERT INTO insumos (id, nombre, unidad, clase_abc, costo_unitario) VALUES
+(1,'Café espresso en grano','g','A',0.45),  (2,'Leche entera','ml','A',0.025),
+(3,'Matcha en polvo','g','A',1.20),         (4,'Concentrado de chai','ml','B',0.12),
+(5,'Helado de vainilla','g','A',0.09),      (6,'Cacao en polvo','g','B',0.20),
+(7,'Jarabe de vainilla','ml','B',0.18),     (8,'Vaso caliente 12 oz','pza','C',1.80),
+(9,'Vaso frío 16 oz','pza','C',2.30),       (10,'Tapa','pza','C',0.60),
+(11,'Jarabe de caramelo','ml','B',0.20),     (12,'Jarabe de avellana','ml','B',0.22),
+(13,'Hojicha en polvo','g','A',1.10),        (14,'Té verde sencha','g','B',0.60),
+(15,'Té de jazmín','g','B',0.55),            (16,'Puré de fresa','ml','B',0.15);
+
+-- Receta = insumos para UNA bebida
+INSERT INTO recetas (producto_id, insumo_id, cantidad) VALUES
+(1,1,18),(1,8,1),(1,10,1),
+(2,1,18),(2,8,1),(2,10,1),
+(3,1,18),(3,2,240),(3,8,1),(3,10,1),
+(4,1,18),(4,2,180),(4,8,1),(4,10,1),
+(5,3,4),(5,2,240),(5,8,1),(5,10,1),
+(6,4,120),(6,2,150),(6,8,1),(6,10,1),
+(7,5,220),(7,2,120),(7,7,20),(7,9,1),(7,10,1),
+(8,5,220),(8,1,18),(8,6,15),(8,9,1),(8,10,1),
+(13,1,18),(13,2,200),(13,6,15),(13,8,1),(13,10,1),
+(14,1,18),(14,2,220),(14,7,10),(14,11,20),(14,8,1),(14,10,1),
+(15,1,18),(15,2,150),(15,8,1),(15,10,1),
+(16,1,18),(16,2,220),(16,12,20),(16,8,1),(16,10,1),
+(17,13,6),(17,2,240),(17,8,1),(17,10,1),
+(18,14,4),(18,8,1),(18,10,1),
+(19,15,4),(19,8,1),(19,10,1),
+(20,4,120),(20,2,150),(20,9,1),(20,10,1),
+(21,5,220),(21,2,120),(21,6,20),(21,9,1),(21,10,1),
+(22,5,220),(22,2,120),(22,3,6),(22,9,1),(22,10,1),
+(23,5,220),(23,2,100),(23,16,60),(23,9,1),(23,10,1),
+(24,5,220),(24,2,120),(24,11,30),(24,9,1),(24,10,1);
+
+INSERT INTO proveedores (id, nombre, contacto, telefono, email, tipo_suministro) VALUES
+(1,'Finca La Esperanza','Rogelio Méndez','9611234567','ventas@fincaesperanza.mx','CAFE'),
+(2,'Lácteos del Bajío','Patricia Ortiz','4771239876','pedidos@lacteosbajio.mx','LACTEOS'),
+(3,'Dulce Aroma','Héctor Lara','3331239876','contacto@dulcearoma.mx','SABORIZANTES'),
+(4,'Pastelería La Espiga','Tomás Aguilar','4774567890','pedidos@laespiga.mx','REPOSTERIA'),
+(5,'Empaques EcoVerde','Lucía Bravo','4779871234','ventas@ecoverde.mx','DESECHABLES');
+
+INSERT INTO compras (id, folio, proveedor_id, sucursal_id, usuario_id, estado, fecha, fecha_recepcion) VALUES
+(1,'OC-0001',1,1,4,'RECIBIDA', NOW() - INTERVAL 4 DAY, NOW() - INTERVAL 3 DAY),
+(2,'OC-0002',2,3,6,'RECIBIDA', NOW() - INTERVAL 3 DAY, NOW() - INTERVAL 2 DAY),
+(3,'OC-0003',3,3,6,'PENDIENTE',NOW() - INTERVAL 2 HOUR, NULL);
+INSERT INTO compra_detalle (compra_id, insumo_id, producto_id, presentacion, cantidad, factor_conversion, costo_presentacion) VALUES
+(1,1,NULL,'Bolsa 1 kg',3,1000,450),
+(2,2,NULL,'Caja 1 L',12,1000,25),
+(3,3,NULL,'Bolsa 500 g',1,500,600);
+UPDATE compras c SET total = (SELECT SUM(subtotal) FROM compra_detalle d WHERE d.compra_id = c.id);
+
+-- 10 pedidos: 6 entregados, 1 cancelado y 3 activos hoy en barra
+INSERT INTO pedidos (id, folio, cliente_id, sucursal_id, tipo_entrega, direccion_id, distancia_km, estado, costo_envio, total, metodo_pago, estado_pago, referencia_pago, motivo_cancelacion, creado_en) VALUES
+(1,'ICH-0001',10,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-4F2A91',NULL, NOW() - INTERVAL 6 DAY),
+(2,'ICH-0002',11,1,'DOMICILIO',2,0.4,'ENTREGADO',28,28,'TARJETA_SIMULADA','PAGADO','SIM-7B19C0',NULL, NOW() - INTERVAL 5 DAY),
+(3,'ICH-0003',12,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, NOW() - INTERVAL 4 DAY),
+(4,'ICH-0004',13,1,'PICKUP',NULL,NULL,'CANCELADO',0,0,'TARJETA_SIMULADA','REEMBOLSADO','SIM-3D88E2','El cliente canceló antes de preparar', NOW() - INTERVAL 3 DAY),
+(5,'ICH-0005',14,1,'DOMICILIO',5,0.6,'ENTREGADO',30,30,'TARJETA_SIMULADA','PAGADO','SIM-A0C47F',NULL, NOW() - INTERVAL 2 DAY),
+(6,'ICH-0006',15,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-5E61B3',NULL, NOW() - INTERVAL 1 DAY),
+(7,'ICH-0007',10,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-9C2D70',NULL, NOW() - INTERVAL 3 HOUR),
+(8,'ICH-0008',12,1,'PICKUP',NULL,NULL,'LISTO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-1F7A3B',NULL, NOW() - INTERVAL 40 MINUTE),
+(9,'ICH-0009',13,2,'DOMICILIO',4,0.5,'EN_PREPARACION',29,29,'TARJETA_SIMULADA','PAGADO','SIM-6B0E95',NULL, NOW() - INTERVAL 20 MINUTE),
+(10,'ICH-0010',14,1,'PICKUP',NULL,NULL,'PENDIENTE',0,0,'PAGO_EN_SUCURSAL','PENDIENTE',NULL,NULL, NOW() - INTERVAL 5 MINUTE);
+
+INSERT INTO pedido_detalle (pedido_id, producto_id, nombre_producto, cantidad, precio_unitario) VALUES
+(1,3,'Latte 12 oz',1,58),(1,9,'Pastel de Zanahoria',1,75),
+(2,4,'Capuchino 12 oz',2,58),
+(3,5,'Matcha Latte 12 oz',1,68),(3,10,'Cheesecake de Frutos Rojos',1,78),
+(4,8,'Malteada Espresso y Cacao 16 oz',1,85),
+(5,11,'Termo Acero 500 ml',1,320),(5,2,'Americano 12 oz',1,45),
+(6,6,'Chai Latte 12 oz',2,62),
+(7,1,'Espresso',2,38),
+(8,3,'Latte 12 oz',1,58),(8,10,'Cheesecake de Frutos Rojos',1,78),
+(9,7,'Malteada de Vainilla 16 oz',1,65),
+(10,4,'Capuchino 12 oz',1,58),(10,9,'Pastel de Zanahoria',1,75);
+
+-- Historial de 147 pedidos de las últimas 6 semanas (para reportes y gráficas)
+INSERT INTO pedidos (id, folio, cliente_id, sucursal_id, tipo_entrega, direccion_id, distancia_km, estado, costo_envio, total, metodo_pago, estado_pago, referencia_pago, motivo_cancelacion, creado_en) VALUES
+(11,'ICH-0011',14,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 45 DAY + INTERVAL 777 MINUTE),
+(12,'ICH-0012',13,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-38B275',NULL, CURDATE() - INTERVAL 45 DAY + INTERVAL 964 MINUTE),
+(13,'ICH-0013',12,1,'DOMICILIO',3,2.9,'ENTREGADO',45,45,'TARJETA_SIMULADA','PAGADO','SIM-B69900',NULL, CURDATE() - INTERVAL 44 DAY + INTERVAL 665 MINUTE),
+(14,'ICH-0014',12,1,'DOMICILIO',3,2.9,'ENTREGADO',45,45,'TARJETA_SIMULADA','PAGADO','SIM-93408F',NULL, CURDATE() - INTERVAL 44 DAY + INTERVAL 771 MINUTE),
+(15,'ICH-0015',14,1,'DOMICILIO',5,0.6,'ENTREGADO',29,29,'TARJETA_SIMULADA','PAGADO','SIM-BCD933',NULL, CURDATE() - INTERVAL 44 DAY + INTERVAL 856 MINUTE),
+(16,'ICH-0016',14,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-FB6860',NULL, CURDATE() - INTERVAL 44 DAY + INTERVAL 1145 MINUTE),
+(17,'ICH-0017',10,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 43 DAY + INTERVAL 940 MINUTE),
+(18,'ICH-0018',11,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 43 DAY + INTERVAL 975 MINUTE),
+(19,'ICH-0019',12,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-CDCC22',NULL, CURDATE() - INTERVAL 43 DAY + INTERVAL 980 MINUTE),
+(20,'ICH-0020',10,3,'DOMICILIO',1,1.7,'ENTREGADO',37,37,'TARJETA_SIMULADA','PAGADO','SIM-EA9CC9',NULL, CURDATE() - INTERVAL 43 DAY + INTERVAL 1027 MINUTE),
+(21,'ICH-0021',10,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 42 DAY + INTERVAL 894 MINUTE),
+(22,'ICH-0022',13,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-FF3101',NULL, CURDATE() - INTERVAL 42 DAY + INTERVAL 959 MINUTE),
+(23,'ICH-0023',11,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-2A8791',NULL, CURDATE() - INTERVAL 42 DAY + INTERVAL 973 MINUTE),
+(24,'ICH-0024',12,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-FBE5F8',NULL, CURDATE() - INTERVAL 42 DAY + INTERVAL 1021 MINUTE),
+(25,'ICH-0025',14,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-454C16',NULL, CURDATE() - INTERVAL 42 DAY + INTERVAL 1129 MINUTE),
+(26,'ICH-0026',10,3,'DOMICILIO',1,1.7,'ENTREGADO',37,37,'TARJETA_SIMULADA','PAGADO','SIM-B4F136',NULL, CURDATE() - INTERVAL 41 DAY + INTERVAL 464 MINUTE),
+(27,'ICH-0027',13,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 41 DAY + INTERVAL 558 MINUTE),
+(28,'ICH-0028',10,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-18AC06',NULL, CURDATE() - INTERVAL 41 DAY + INTERVAL 835 MINUTE),
+(29,'ICH-0029',15,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-468377',NULL, CURDATE() - INTERVAL 41 DAY + INTERVAL 848 MINUTE),
+(30,'ICH-0030',12,1,'DOMICILIO',3,2.9,'ENTREGADO',45,45,'TARJETA_SIMULADA','PAGADO','SIM-ED864C',NULL, CURDATE() - INTERVAL 40 DAY + INTERVAL 530 MINUTE),
+(31,'ICH-0031',13,2,'DOMICILIO',4,0.5,'ENTREGADO',28,28,'TARJETA_SIMULADA','PAGADO','SIM-E3A05E',NULL, CURDATE() - INTERVAL 40 DAY + INTERVAL 842 MINUTE),
+(32,'ICH-0032',10,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 40 DAY + INTERVAL 874 MINUTE),
+(33,'ICH-0033',10,3,'DOMICILIO',1,1.7,'ENTREGADO',37,37,'TARJETA_SIMULADA','PAGADO','SIM-6EDEA6',NULL, CURDATE() - INTERVAL 40 DAY + INTERVAL 995 MINUTE),
+(34,'ICH-0034',12,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 39 DAY + INTERVAL 751 MINUTE),
+(35,'ICH-0035',12,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-8DB6E7',NULL, CURDATE() - INTERVAL 39 DAY + INTERVAL 1026 MINUTE),
+(36,'ICH-0036',10,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 39 DAY + INTERVAL 1033 MINUTE),
+(37,'ICH-0037',14,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-137628',NULL, CURDATE() - INTERVAL 38 DAY + INTERVAL 546 MINUTE),
+(38,'ICH-0038',14,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-B66F4D',NULL, CURDATE() - INTERVAL 38 DAY + INTERVAL 1152 MINUTE),
+(39,'ICH-0039',15,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-A34491',NULL, CURDATE() - INTERVAL 37 DAY + INTERVAL 746 MINUTE),
+(40,'ICH-0040',10,3,'DOMICILIO',1,1.7,'ENTREGADO',37,37,'TARJETA_SIMULADA','PAGADO','SIM-131B70',NULL, CURDATE() - INTERVAL 37 DAY + INTERVAL 788 MINUTE),
+(41,'ICH-0041',15,3,'DOMICILIO',6,0.9,'ENTREGADO',31,31,'TARJETA_SIMULADA','PAGADO','SIM-40AA1B',NULL, CURDATE() - INTERVAL 37 DAY + INTERVAL 1161 MINUTE),
+(42,'ICH-0042',14,1,'DOMICILIO',5,0.6,'ENTREGADO',29,29,'TARJETA_SIMULADA','PAGADO','SIM-CB3106',NULL, CURDATE() - INTERVAL 36 DAY + INTERVAL 578 MINUTE),
+(43,'ICH-0043',13,2,'DOMICILIO',4,0.5,'ENTREGADO',28,28,'TARJETA_SIMULADA','PAGADO','SIM-2DCBF8',NULL, CURDATE() - INTERVAL 36 DAY + INTERVAL 637 MINUTE),
+(44,'ICH-0044',12,1,'DOMICILIO',3,2.9,'ENTREGADO',45,45,'TARJETA_SIMULADA','PAGADO','SIM-A28F17',NULL, CURDATE() - INTERVAL 36 DAY + INTERVAL 674 MINUTE),
+(45,'ICH-0045',11,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-CC5378',NULL, CURDATE() - INTERVAL 36 DAY + INTERVAL 1128 MINUTE),
+(46,'ICH-0046',13,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 35 DAY + INTERVAL 817 MINUTE),
+(47,'ICH-0047',10,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 35 DAY + INTERVAL 833 MINUTE),
+(48,'ICH-0048',11,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 35 DAY + INTERVAL 920 MINUTE),
+(49,'ICH-0049',14,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-35B844',NULL, CURDATE() - INTERVAL 35 DAY + INTERVAL 1102 MINUTE),
+(50,'ICH-0050',15,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-B6E5F9',NULL, CURDATE() - INTERVAL 34 DAY + INTERVAL 492 MINUTE),
+(51,'ICH-0051',15,3,'DOMICILIO',6,0.9,'ENTREGADO',31,31,'TARJETA_SIMULADA','PAGADO','SIM-F5C425',NULL, CURDATE() - INTERVAL 34 DAY + INTERVAL 767 MINUTE),
+(52,'ICH-0052',15,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-3BBFC5',NULL, CURDATE() - INTERVAL 34 DAY + INTERVAL 1056 MINUTE),
+(53,'ICH-0053',12,1,'DOMICILIO',3,2.9,'ENTREGADO',45,45,'TARJETA_SIMULADA','PAGADO','SIM-7F0E2E',NULL, CURDATE() - INTERVAL 34 DAY + INTERVAL 1205 MINUTE),
+(54,'ICH-0054',12,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-3DEBAA',NULL, CURDATE() - INTERVAL 33 DAY + INTERVAL 524 MINUTE),
+(55,'ICH-0055',12,1,'DOMICILIO',3,2.9,'ENTREGADO',45,45,'TARJETA_SIMULADA','PAGADO','SIM-2CFCE3',NULL, CURDATE() - INTERVAL 33 DAY + INTERVAL 559 MINUTE),
+(56,'ICH-0056',13,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 33 DAY + INTERVAL 840 MINUTE),
+(57,'ICH-0057',15,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-C364B2',NULL, CURDATE() - INTERVAL 33 DAY + INTERVAL 1194 MINUTE),
+(58,'ICH-0058',10,3,'DOMICILIO',1,1.7,'ENTREGADO',37,37,'TARJETA_SIMULADA','PAGADO','SIM-E38ED6',NULL, CURDATE() - INTERVAL 32 DAY + INTERVAL 724 MINUTE),
+(59,'ICH-0059',12,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-EA875B',NULL, CURDATE() - INTERVAL 32 DAY + INTERVAL 786 MINUTE),
+(60,'ICH-0060',10,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 32 DAY + INTERVAL 891 MINUTE),
+(61,'ICH-0061',15,3,'DOMICILIO',6,0.9,'ENTREGADO',31,31,'TARJETA_SIMULADA','PAGADO','SIM-D44965',NULL, CURDATE() - INTERVAL 31 DAY + INTERVAL 460 MINUTE),
+(62,'ICH-0062',11,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 31 DAY + INTERVAL 723 MINUTE),
+(63,'ICH-0063',14,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-A8F397',NULL, CURDATE() - INTERVAL 31 DAY + INTERVAL 1022 MINUTE),
+(64,'ICH-0064',13,2,'DOMICILIO',4,0.5,'ENTREGADO',28,28,'TARJETA_SIMULADA','PAGADO','SIM-767407',NULL, CURDATE() - INTERVAL 30 DAY + INTERVAL 478 MINUTE),
+(65,'ICH-0065',12,1,'PICKUP',NULL,NULL,'CANCELADO',0,0,'TARJETA_SIMULADA','REEMBOLSADO','SIM-BB7CEB','El cliente canceló antes de preparar', CURDATE() - INTERVAL 30 DAY + INTERVAL 560 MINUTE),
+(66,'ICH-0066',12,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-D25C10',NULL, CURDATE() - INTERVAL 30 DAY + INTERVAL 727 MINUTE),
+(67,'ICH-0067',14,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-B85C50',NULL, CURDATE() - INTERVAL 29 DAY + INTERVAL 542 MINUTE),
+(68,'ICH-0068',11,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 29 DAY + INTERVAL 944 MINUTE),
+(69,'ICH-0069',10,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-6C2CAA',NULL, CURDATE() - INTERVAL 29 DAY + INTERVAL 1081 MINUTE),
+(70,'ICH-0070',14,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-4E6421',NULL, CURDATE() - INTERVAL 28 DAY + INTERVAL 822 MINUTE),
+(71,'ICH-0071',15,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-4743BD',NULL, CURDATE() - INTERVAL 28 DAY + INTERVAL 851 MINUTE),
+(72,'ICH-0072',13,2,'DOMICILIO',4,0.5,'ENTREGADO',28,28,'TARJETA_SIMULADA','PAGADO','SIM-5F0B70',NULL, CURDATE() - INTERVAL 28 DAY + INTERVAL 995 MINUTE),
+(73,'ICH-0073',12,1,'DOMICILIO',3,2.9,'ENTREGADO',45,45,'TARJETA_SIMULADA','PAGADO','SIM-2F1931',NULL, CURDATE() - INTERVAL 28 DAY + INTERVAL 1116 MINUTE),
+(74,'ICH-0074',13,2,'DOMICILIO',4,0.5,'ENTREGADO',28,28,'TARJETA_SIMULADA','PAGADO','SIM-83B359',NULL, CURDATE() - INTERVAL 27 DAY + INTERVAL 491 MINUTE),
+(75,'ICH-0075',10,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 27 DAY + INTERVAL 599 MINUTE),
+(76,'ICH-0076',11,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 27 DAY + INTERVAL 970 MINUTE),
+(77,'ICH-0077',15,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-6C0F34',NULL, CURDATE() - INTERVAL 27 DAY + INTERVAL 1181 MINUTE),
+(78,'ICH-0078',15,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 26 DAY + INTERVAL 567 MINUTE),
+(79,'ICH-0079',15,3,'DOMICILIO',6,0.9,'CANCELADO',31,31,'TARJETA_SIMULADA','REEMBOLSADO','SIM-EB9FDE','El cliente canceló antes de preparar', CURDATE() - INTERVAL 26 DAY + INTERVAL 626 MINUTE),
+(80,'ICH-0080',14,1,'DOMICILIO',5,0.6,'ENTREGADO',29,29,'TARJETA_SIMULADA','PAGADO','SIM-C13ADE',NULL, CURDATE() - INTERVAL 26 DAY + INTERVAL 658 MINUTE),
+(81,'ICH-0081',13,2,'DOMICILIO',4,0.5,'ENTREGADO',28,28,'TARJETA_SIMULADA','PAGADO','SIM-3255DE',NULL, CURDATE() - INTERVAL 25 DAY + INTERVAL 530 MINUTE),
+(82,'ICH-0082',13,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-E9F72F',NULL, CURDATE() - INTERVAL 25 DAY + INTERVAL 922 MINUTE),
+(83,'ICH-0083',13,2,'DOMICILIO',4,0.5,'ENTREGADO',28,28,'TARJETA_SIMULADA','PAGADO','SIM-828893',NULL, CURDATE() - INTERVAL 25 DAY + INTERVAL 1148 MINUTE),
+(84,'ICH-0084',15,3,'DOMICILIO',6,0.9,'ENTREGADO',31,31,'TARJETA_SIMULADA','PAGADO','SIM-7BE872',NULL, CURDATE() - INTERVAL 24 DAY + INTERVAL 792 MINUTE),
+(85,'ICH-0085',13,2,'DOMICILIO',4,0.5,'ENTREGADO',28,28,'TARJETA_SIMULADA','PAGADO','SIM-A00F68',NULL, CURDATE() - INTERVAL 24 DAY + INTERVAL 1200 MINUTE),
+(86,'ICH-0086',14,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-116DEE',NULL, CURDATE() - INTERVAL 23 DAY + INTERVAL 566 MINUTE),
+(87,'ICH-0087',13,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-552D2B',NULL, CURDATE() - INTERVAL 23 DAY + INTERVAL 643 MINUTE),
+(88,'ICH-0088',13,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 23 DAY + INTERVAL 937 MINUTE),
+(89,'ICH-0089',12,1,'DOMICILIO',3,2.9,'ENTREGADO',45,45,'TARJETA_SIMULADA','PAGADO','SIM-129BC0',NULL, CURDATE() - INTERVAL 23 DAY + INTERVAL 1052 MINUTE),
+(90,'ICH-0090',15,3,'DOMICILIO',6,0.9,'ENTREGADO',31,31,'TARJETA_SIMULADA','PAGADO','SIM-EF179A',NULL, CURDATE() - INTERVAL 22 DAY + INTERVAL 908 MINUTE),
+(91,'ICH-0091',11,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-218A5B',NULL, CURDATE() - INTERVAL 22 DAY + INTERVAL 1012 MINUTE),
+(92,'ICH-0092',15,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-79D9A2',NULL, CURDATE() - INTERVAL 21 DAY + INTERVAL 523 MINUTE),
+(93,'ICH-0093',14,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-2DC268',NULL, CURDATE() - INTERVAL 21 DAY + INTERVAL 715 MINUTE),
+(94,'ICH-0094',11,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-567C25',NULL, CURDATE() - INTERVAL 21 DAY + INTERVAL 932 MINUTE),
+(95,'ICH-0095',15,3,'DOMICILIO',6,0.9,'ENTREGADO',31,31,'TARJETA_SIMULADA','PAGADO','SIM-59F62D',NULL, CURDATE() - INTERVAL 20 DAY + INTERVAL 699 MINUTE),
+(96,'ICH-0096',13,2,'DOMICILIO',4,0.5,'ENTREGADO',28,28,'TARJETA_SIMULADA','PAGADO','SIM-D65693',NULL, CURDATE() - INTERVAL 20 DAY + INTERVAL 935 MINUTE),
+(97,'ICH-0097',10,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-9B83BC',NULL, CURDATE() - INTERVAL 20 DAY + INTERVAL 979 MINUTE),
+(98,'ICH-0098',10,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 20 DAY + INTERVAL 1030 MINUTE),
+(99,'ICH-0099',14,1,'PICKUP',NULL,NULL,'CANCELADO',0,0,'PAGO_EN_SUCURSAL','PENDIENTE',NULL,'El cliente canceló antes de preparar', CURDATE() - INTERVAL 19 DAY + INTERVAL 454 MINUTE),
+(100,'ICH-0100',10,3,'DOMICILIO',1,1.7,'ENTREGADO',37,37,'TARJETA_SIMULADA','PAGADO','SIM-E33F39',NULL, CURDATE() - INTERVAL 19 DAY + INTERVAL 519 MINUTE),
+(101,'ICH-0101',12,1,'DOMICILIO',3,2.9,'ENTREGADO',45,45,'TARJETA_SIMULADA','PAGADO','SIM-D22566',NULL, CURDATE() - INTERVAL 19 DAY + INTERVAL 565 MINUTE),
+(102,'ICH-0102',10,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-CE86A5',NULL, CURDATE() - INTERVAL 19 DAY + INTERVAL 580 MINUTE),
+(103,'ICH-0103',11,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-9B1309',NULL, CURDATE() - INTERVAL 18 DAY + INTERVAL 685 MINUTE),
+(104,'ICH-0104',11,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-56F479',NULL, CURDATE() - INTERVAL 18 DAY + INTERVAL 844 MINUTE),
+(105,'ICH-0105',15,3,'DOMICILIO',6,0.9,'ENTREGADO',31,31,'TARJETA_SIMULADA','PAGADO','SIM-ACC4E7',NULL, CURDATE() - INTERVAL 17 DAY + INTERVAL 764 MINUTE),
+(106,'ICH-0106',14,1,'DOMICILIO',5,0.6,'ENTREGADO',29,29,'TARJETA_SIMULADA','PAGADO','SIM-B349B0',NULL, CURDATE() - INTERVAL 17 DAY + INTERVAL 1076 MINUTE),
+(107,'ICH-0107',14,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 16 DAY + INTERVAL 699 MINUTE),
+(108,'ICH-0108',13,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-0FE8F1',NULL, CURDATE() - INTERVAL 16 DAY + INTERVAL 822 MINUTE),
+(109,'ICH-0109',13,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 16 DAY + INTERVAL 846 MINUTE),
+(110,'ICH-0110',10,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-D3E72C',NULL, CURDATE() - INTERVAL 16 DAY + INTERVAL 1087 MINUTE),
+(111,'ICH-0111',10,3,'DOMICILIO',1,1.7,'ENTREGADO',37,37,'TARJETA_SIMULADA','PAGADO','SIM-EEB9B9',NULL, CURDATE() - INTERVAL 15 DAY + INTERVAL 577 MINUTE),
+(112,'ICH-0112',10,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 15 DAY + INTERVAL 635 MINUTE),
+(113,'ICH-0113',10,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-7F037B',NULL, CURDATE() - INTERVAL 15 DAY + INTERVAL 799 MINUTE),
+(114,'ICH-0114',11,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-34652D',NULL, CURDATE() - INTERVAL 15 DAY + INTERVAL 1058 MINUTE),
+(115,'ICH-0115',12,1,'DOMICILIO',3,2.9,'ENTREGADO',45,45,'TARJETA_SIMULADA','PAGADO','SIM-5CD0DA',NULL, CURDATE() - INTERVAL 14 DAY + INTERVAL 776 MINUTE),
+(116,'ICH-0116',13,2,'DOMICILIO',4,0.5,'ENTREGADO',28,28,'TARJETA_SIMULADA','PAGADO','SIM-856D7C',NULL, CURDATE() - INTERVAL 14 DAY + INTERVAL 887 MINUTE),
+(117,'ICH-0117',13,2,'DOMICILIO',4,0.5,'ENTREGADO',28,28,'TARJETA_SIMULADA','PAGADO','SIM-9E3087',NULL, CURDATE() - INTERVAL 14 DAY + INTERVAL 1042 MINUTE),
+(118,'ICH-0118',12,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-D93E90',NULL, CURDATE() - INTERVAL 14 DAY + INTERVAL 1079 MINUTE),
+(119,'ICH-0119',14,1,'DOMICILIO',5,0.6,'CANCELADO',29,29,'TARJETA_SIMULADA','REEMBOLSADO','SIM-B662B0','El cliente canceló antes de preparar', CURDATE() - INTERVAL 13 DAY + INTERVAL 782 MINUTE),
+(120,'ICH-0120',13,2,'DOMICILIO',4,0.5,'ENTREGADO',28,28,'TARJETA_SIMULADA','PAGADO','SIM-1689C2',NULL, CURDATE() - INTERVAL 13 DAY + INTERVAL 913 MINUTE),
+(121,'ICH-0121',10,3,'DOMICILIO',1,1.7,'ENTREGADO',37,37,'TARJETA_SIMULADA','PAGADO','SIM-85F3E2',NULL, CURDATE() - INTERVAL 13 DAY + INTERVAL 1048 MINUTE),
+(122,'ICH-0122',12,1,'DOMICILIO',3,2.9,'ENTREGADO',45,45,'TARJETA_SIMULADA','PAGADO','SIM-27E356',NULL, CURDATE() - INTERVAL 13 DAY + INTERVAL 1146 MINUTE),
+(123,'ICH-0123',14,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-1BD526',NULL, CURDATE() - INTERVAL 13 DAY + INTERVAL 1223 MINUTE),
+(124,'ICH-0124',10,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-C6BB08',NULL, CURDATE() - INTERVAL 12 DAY + INTERVAL 518 MINUTE),
+(125,'ICH-0125',15,3,'DOMICILIO',6,0.9,'ENTREGADO',31,31,'TARJETA_SIMULADA','PAGADO','SIM-92FB82',NULL, CURDATE() - INTERVAL 12 DAY + INTERVAL 1161 MINUTE),
+(126,'ICH-0126',11,1,'DOMICILIO',2,0.4,'ENTREGADO',28,28,'TARJETA_SIMULADA','PAGADO','SIM-547975',NULL, CURDATE() - INTERVAL 11 DAY + INTERVAL 502 MINUTE),
+(127,'ICH-0127',13,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 11 DAY + INTERVAL 644 MINUTE),
+(128,'ICH-0128',14,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-97182E',NULL, CURDATE() - INTERVAL 11 DAY + INTERVAL 769 MINUTE),
+(129,'ICH-0129',10,3,'DOMICILIO',1,1.7,'ENTREGADO',37,37,'TARJETA_SIMULADA','PAGADO','SIM-05237E',NULL, CURDATE() - INTERVAL 11 DAY + INTERVAL 874 MINUTE),
+(130,'ICH-0130',10,3,'DOMICILIO',1,1.7,'ENTREGADO',37,37,'TARJETA_SIMULADA','PAGADO','SIM-2574F0',NULL, CURDATE() - INTERVAL 10 DAY + INTERVAL 649 MINUTE),
+(131,'ICH-0131',11,1,'DOMICILIO',2,0.4,'ENTREGADO',28,28,'TARJETA_SIMULADA','PAGADO','SIM-3D47F9',NULL, CURDATE() - INTERVAL 10 DAY + INTERVAL 712 MINUTE),
+(132,'ICH-0132',11,1,'DOMICILIO',2,0.4,'ENTREGADO',28,28,'TARJETA_SIMULADA','PAGADO','SIM-B82176',NULL, CURDATE() - INTERVAL 10 DAY + INTERVAL 798 MINUTE),
+(133,'ICH-0133',12,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-116CC7',NULL, CURDATE() - INTERVAL 9 DAY + INTERVAL 500 MINUTE),
+(134,'ICH-0134',10,3,'DOMICILIO',1,1.7,'ENTREGADO',37,37,'TARJETA_SIMULADA','PAGADO','SIM-D42925',NULL, CURDATE() - INTERVAL 9 DAY + INTERVAL 997 MINUTE),
+(135,'ICH-0135',15,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-2E1E88',NULL, CURDATE() - INTERVAL 9 DAY + INTERVAL 1018 MINUTE),
+(136,'ICH-0136',10,3,'DOMICILIO',1,1.7,'ENTREGADO',37,37,'TARJETA_SIMULADA','PAGADO','SIM-D2E79C',NULL, CURDATE() - INTERVAL 8 DAY + INTERVAL 478 MINUTE),
+(137,'ICH-0137',14,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-AF3BD9',NULL, CURDATE() - INTERVAL 8 DAY + INTERVAL 776 MINUTE),
+(138,'ICH-0138',13,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-0AA54F',NULL, CURDATE() - INTERVAL 8 DAY + INTERVAL 1091 MINUTE),
+(139,'ICH-0139',13,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-3E4C54',NULL, CURDATE() - INTERVAL 7 DAY + INTERVAL 599 MINUTE),
+(140,'ICH-0140',11,1,'DOMICILIO',2,0.4,'ENTREGADO',28,28,'TARJETA_SIMULADA','PAGADO','SIM-0495D3',NULL, CURDATE() - INTERVAL 7 DAY + INTERVAL 933 MINUTE),
+(141,'ICH-0141',12,1,'DOMICILIO',3,2.9,'ENTREGADO',45,45,'TARJETA_SIMULADA','PAGADO','SIM-43B881',NULL, CURDATE() - INTERVAL 7 DAY + INTERVAL 1125 MINUTE),
+(142,'ICH-0142',13,2,'DOMICILIO',4,0.5,'ENTREGADO',28,28,'TARJETA_SIMULADA','PAGADO','SIM-6E25E1',NULL, CURDATE() - INTERVAL 6 DAY + INTERVAL 541 MINUTE),
+(143,'ICH-0143',12,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 6 DAY + INTERVAL 655 MINUTE),
+(144,'ICH-0144',13,2,'DOMICILIO',4,0.5,'ENTREGADO',28,28,'TARJETA_SIMULADA','PAGADO','SIM-73744A',NULL, CURDATE() - INTERVAL 6 DAY + INTERVAL 892 MINUTE),
+(145,'ICH-0145',12,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-EDC418',NULL, CURDATE() - INTERVAL 6 DAY + INTERVAL 896 MINUTE),
+(146,'ICH-0146',14,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-8F6F6E',NULL, CURDATE() - INTERVAL 6 DAY + INTERVAL 1019 MINUTE),
+(147,'ICH-0147',11,1,'DOMICILIO',2,0.4,'ENTREGADO',28,28,'TARJETA_SIMULADA','PAGADO','SIM-06ECBD',NULL, CURDATE() - INTERVAL 5 DAY + INTERVAL 775 MINUTE),
+(148,'ICH-0148',13,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 5 DAY + INTERVAL 783 MINUTE),
+(149,'ICH-0149',10,1,'PICKUP',NULL,NULL,'CANCELADO',0,0,'TARJETA_SIMULADA','REEMBOLSADO','SIM-003B19','El cliente canceló antes de preparar', CURDATE() - INTERVAL 5 DAY + INTERVAL 1040 MINUTE),
+(150,'ICH-0150',15,3,'DOMICILIO',6,0.9,'CANCELADO',31,31,'TARJETA_SIMULADA','REEMBOLSADO','SIM-1A4B6E','El cliente canceló antes de preparar', CURDATE() - INTERVAL 4 DAY + INTERVAL 771 MINUTE),
+(151,'ICH-0151',14,1,'DOMICILIO',5,0.6,'ENTREGADO',29,29,'TARJETA_SIMULADA','PAGADO','SIM-700D89',NULL, CURDATE() - INTERVAL 4 DAY + INTERVAL 1091 MINUTE),
+(152,'ICH-0152',13,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-CCB206',NULL, CURDATE() - INTERVAL 3 DAY + INTERVAL 938 MINUTE),
+(153,'ICH-0153',10,3,'DOMICILIO',1,1.7,'ENTREGADO',37,37,'TARJETA_SIMULADA','PAGADO','SIM-7B062A',NULL, CURDATE() - INTERVAL 3 DAY + INTERVAL 965 MINUTE),
+(154,'ICH-0154',11,3,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'PAGO_EN_SUCURSAL','PAGADO',NULL,NULL, CURDATE() - INTERVAL 3 DAY + INTERVAL 987 MINUTE),
+(155,'ICH-0155',13,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-E604BA',NULL, CURDATE() - INTERVAL 2 DAY + INTERVAL 495 MINUTE),
+(156,'ICH-0156',14,2,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-2294DB',NULL, CURDATE() - INTERVAL 2 DAY + INTERVAL 533 MINUTE),
+(157,'ICH-0157',13,1,'PICKUP',NULL,NULL,'ENTREGADO',0,0,'TARJETA_SIMULADA','PAGADO','SIM-3D69A1',NULL, CURDATE() - INTERVAL 2 DAY + INTERVAL 591 MINUTE);
+INSERT INTO pedido_detalle (pedido_id, producto_id, nombre_producto, cantidad, precio_unitario) VALUES
+(11,7,'Malteada de Vainilla 16 oz',1,75),
+(11,22,'Malteada de Matcha 16 oz',1,85),
+(12,2,'Americano 12 oz',1,45),
+(13,32,'Termo de Viaje con Asa 500 ml',1,340),
+(13,10,'Cheesecake de Frutos Rojos',1,78),
+(14,23,'Malteada de Fresa 16 oz',1,78),
+(15,7,'Malteada de Vainilla 16 oz',1,75),
+(16,11,'Termo Acero 500 ml',1,320),
+(17,15,'Flat White 8 oz',1,55),
+(17,7,'Malteada de Vainilla 16 oz',1,75),
+(18,28,'Pay de Limón',2,65),
+(18,4,'Capuchino 12 oz',1,58),
+(19,5,'Matcha Latte 12 oz',1,68),
+(20,26,'Pastel Tres Leches',1,72),
+(20,3,'Latte 12 oz',1,58),
+(21,20,'Chai Latte Helado 16 oz',1,66),
+(21,8,'Malteada Espresso y Cacao 16 oz',2,85),
+(22,3,'Latte 12 oz',2,58),
+(23,3,'Latte 12 oz',1,58),
+(23,2,'Americano 12 oz',1,45),
+(24,26,'Pastel Tres Leches',1,72),
+(24,9,'Pastel de Zanahoria',1,75),
+(25,25,'Pastel de Chocolate',1,78),
+(25,7,'Malteada de Vainilla 16 oz',2,75),
+(26,27,'Roll de Matcha',1,80),
+(26,9,'Pastel de Zanahoria',1,75),
+(26,8,'Malteada Espresso y Cacao 16 oz',2,85),
+(27,8,'Malteada Espresso y Cacao 16 oz',1,85),
+(27,14,'Caramel Macchiato 12 oz',1,68),
+(28,18,'Té Verde Sencha 12 oz',1,42),
+(29,22,'Malteada de Matcha 16 oz',1,85),
+(30,20,'Chai Latte Helado 16 oz',1,66),
+(31,20,'Chai Latte Helado 16 oz',1,66),
+(32,7,'Malteada de Vainilla 16 oz',1,75),
+(32,22,'Malteada de Matcha 16 oz',1,85),
+(33,17,'Hojicha Latte 12 oz',1,66),
+(34,2,'Americano 12 oz',1,45),
+(35,2,'Americano 12 oz',2,45),
+(35,3,'Latte 12 oz',1,58),
+(36,2,'Americano 12 oz',1,45),
+(37,5,'Matcha Latte 12 oz',1,68),
+(37,9,'Pastel de Zanahoria',2,75),
+(37,23,'Malteada de Fresa 16 oz',1,78),
+(38,17,'Hojicha Latte 12 oz',2,66),
+(39,1,'Espresso',2,38),
+(39,3,'Latte 12 oz',1,58),
+(40,5,'Matcha Latte 12 oz',1,68),
+(41,6,'Chai Latte 12 oz',1,62),
+(42,20,'Chai Latte Helado 16 oz',1,66),
+(42,1,'Espresso',1,38),
+(43,13,'Moka 12 oz',1,65),
+(43,28,'Pay de Limón',1,65),
+(44,22,'Malteada de Matcha 16 oz',1,85),
+(45,6,'Chai Latte 12 oz',1,62),
+(45,13,'Moka 12 oz',1,65),
+(46,14,'Caramel Macchiato 12 oz',1,68),
+(47,14,'Caramel Macchiato 12 oz',1,68),
+(47,6,'Chai Latte 12 oz',1,62),
+(48,16,'Latte de Avellana 12 oz',1,64),
+(48,2,'Americano 12 oz',1,45),
+(49,17,'Hojicha Latte 12 oz',1,66),
+(50,6,'Chai Latte 12 oz',2,62),
+(51,5,'Matcha Latte 12 oz',1,68),
+(51,20,'Chai Latte Helado 16 oz',2,66),
+(51,12,'Vaso Térmico 12 oz',1,248),
+(52,24,'Malteada de Caramelo 16 oz',1,80),
+(52,1,'Espresso',1,38),
+(53,30,'Tumbler de Vidrio 450 ml',1,280),
+(54,4,'Capuchino 12 oz',1,58),
+(54,21,'Malteada de Chocolate 16 oz',2,78),
+(55,20,'Chai Latte Helado 16 oz',1,66),
+(55,15,'Flat White 8 oz',1,55),
+(56,7,'Malteada de Vainilla 16 oz',1,75),
+(56,21,'Malteada de Chocolate 16 oz',1,78),
+(57,8,'Malteada Espresso y Cacao 16 oz',1,85),
+(58,13,'Moka 12 oz',1,65),
+(59,7,'Malteada de Vainilla 16 oz',1,75),
+(59,5,'Matcha Latte 12 oz',1,68),
+(60,15,'Flat White 8 oz',1,55),
+(60,4,'Capuchino 12 oz',1,58),
+(60,5,'Matcha Latte 12 oz',2,68),
+(61,20,'Chai Latte Helado 16 oz',2,66),
+(61,9,'Pastel de Zanahoria',1,75),
+(62,20,'Chai Latte Helado 16 oz',1,66),
+(62,14,'Caramel Macchiato 12 oz',1,68),
+(63,26,'Pastel Tres Leches',1,72),
+(63,15,'Flat White 8 oz',1,55),
+(63,2,'Americano 12 oz',1,45),
+(64,25,'Pastel de Chocolate',1,78),
+(64,5,'Matcha Latte 12 oz',1,68),
+(64,14,'Caramel Macchiato 12 oz',1,68),
+(65,18,'Té Verde Sencha 12 oz',1,42),
+(66,17,'Hojicha Latte 12 oz',1,66),
+(66,10,'Cheesecake de Frutos Rojos',1,78),
+(67,31,'Taza de Cerámica Ichi 350 ml',2,190),
+(68,14,'Caramel Macchiato 12 oz',2,68),
+(68,30,'Tumbler de Vidrio 450 ml',1,280),
+(69,4,'Capuchino 12 oz',2,58),
+(69,9,'Pastel de Zanahoria',1,75),
+(70,3,'Latte 12 oz',2,58),
+(70,15,'Flat White 8 oz',1,55),
+(71,13,'Moka 12 oz',1,65),
+(72,7,'Malteada de Vainilla 16 oz',1,75),
+(72,25,'Pastel de Chocolate',2,78),
+(73,18,'Té Verde Sencha 12 oz',1,42),
+(74,1,'Espresso',1,38),
+(75,28,'Pay de Limón',1,65),
+(76,3,'Latte 12 oz',1,58),
+(77,3,'Latte 12 oz',1,58),
+(77,17,'Hojicha Latte 12 oz',1,66),
+(78,3,'Latte 12 oz',2,58),
+(78,14,'Caramel Macchiato 12 oz',1,68),
+(79,22,'Malteada de Matcha 16 oz',1,85),
+(79,3,'Latte 12 oz',1,58),
+(80,14,'Caramel Macchiato 12 oz',2,68),
+(80,15,'Flat White 8 oz',1,55),
+(81,5,'Matcha Latte 12 oz',1,68),
+(81,1,'Espresso',1,38),
+(82,13,'Moka 12 oz',1,65),
+(82,5,'Matcha Latte 12 oz',1,68),
+(83,2,'Americano 12 oz',2,45),
+(84,24,'Malteada de Caramelo 16 oz',1,80),
+(85,9,'Pastel de Zanahoria',1,75),
+(86,20,'Chai Latte Helado 16 oz',1,66),
+(86,23,'Malteada de Fresa 16 oz',1,78),
+(87,3,'Latte 12 oz',1,58),
+(87,4,'Capuchino 12 oz',1,58),
+(88,4,'Capuchino 12 oz',1,58),
+(88,18,'Té Verde Sencha 12 oz',1,42),
+(89,22,'Malteada de Matcha 16 oz',2,85),
+(90,10,'Cheesecake de Frutos Rojos',2,78),
+(90,27,'Roll de Matcha',2,80),
+(91,1,'Espresso',1,38),
+(92,2,'Americano 12 oz',1,45),
+(93,14,'Caramel Macchiato 12 oz',1,68),
+(94,1,'Espresso',1,38),
+(95,3,'Latte 12 oz',1,58),
+(96,5,'Matcha Latte 12 oz',2,68),
+(96,2,'Americano 12 oz',1,45),
+(97,13,'Moka 12 oz',2,65),
+(97,3,'Latte 12 oz',1,58),
+(98,4,'Capuchino 12 oz',1,58),
+(98,26,'Pastel Tres Leches',1,72),
+(99,27,'Roll de Matcha',1,80),
+(99,14,'Caramel Macchiato 12 oz',1,68),
+(100,22,'Malteada de Matcha 16 oz',2,85),
+(100,8,'Malteada Espresso y Cacao 16 oz',1,85),
+(101,22,'Malteada de Matcha 16 oz',2,85),
+(102,16,'Latte de Avellana 12 oz',1,64),
+(103,12,'Vaso Térmico 12 oz',1,248),
+(103,6,'Chai Latte 12 oz',1,62),
+(103,23,'Malteada de Fresa 16 oz',1,78),
+(104,15,'Flat White 8 oz',1,55),
+(104,31,'Taza de Cerámica Ichi 350 ml',1,190),
+(105,21,'Malteada de Chocolate 16 oz',1,78),
+(105,16,'Latte de Avellana 12 oz',2,64),
+(106,5,'Matcha Latte 12 oz',1,68),
+(106,4,'Capuchino 12 oz',1,58),
+(107,4,'Capuchino 12 oz',1,58),
+(108,30,'Tumbler de Vidrio 450 ml',1,280),
+(108,3,'Latte 12 oz',1,58),
+(109,5,'Matcha Latte 12 oz',2,68),
+(110,2,'Americano 12 oz',2,45),
+(111,25,'Pastel de Chocolate',2,78),
+(111,13,'Moka 12 oz',2,65),
+(111,18,'Té Verde Sencha 12 oz',1,42),
+(112,9,'Pastel de Zanahoria',1,75),
+(113,5,'Matcha Latte 12 oz',1,68),
+(114,6,'Chai Latte 12 oz',1,62),
+(114,7,'Malteada de Vainilla 16 oz',1,75),
+(115,4,'Capuchino 12 oz',1,58),
+(116,26,'Pastel Tres Leches',1,72),
+(117,5,'Matcha Latte 12 oz',2,68),
+(117,4,'Capuchino 12 oz',2,58),
+(117,14,'Caramel Macchiato 12 oz',1,68),
+(118,14,'Caramel Macchiato 12 oz',1,68),
+(118,29,'Termo Acero 750 ml',1,380),
+(119,5,'Matcha Latte 12 oz',1,68),
+(120,23,'Malteada de Fresa 16 oz',1,78),
+(120,29,'Termo Acero 750 ml',1,380),
+(121,25,'Pastel de Chocolate',2,78),
+(122,2,'Americano 12 oz',1,45),
+(123,2,'Americano 12 oz',1,45),
+(124,8,'Malteada Espresso y Cacao 16 oz',2,85),
+(125,6,'Chai Latte 12 oz',1,62),
+(126,17,'Hojicha Latte 12 oz',1,66),
+(126,28,'Pay de Limón',1,65),
+(127,20,'Chai Latte Helado 16 oz',1,66),
+(127,4,'Capuchino 12 oz',1,58),
+(128,2,'Americano 12 oz',1,45),
+(129,15,'Flat White 8 oz',1,55),
+(130,9,'Pastel de Zanahoria',1,75),
+(130,20,'Chai Latte Helado 16 oz',1,66),
+(131,14,'Caramel Macchiato 12 oz',1,68),
+(132,25,'Pastel de Chocolate',1,78),
+(133,3,'Latte 12 oz',1,58),
+(133,24,'Malteada de Caramelo 16 oz',2,80),
+(133,17,'Hojicha Latte 12 oz',1,66),
+(134,5,'Matcha Latte 12 oz',1,68),
+(135,15,'Flat White 8 oz',2,55),
+(135,1,'Espresso',2,38),
+(136,13,'Moka 12 oz',1,65),
+(136,2,'Americano 12 oz',2,45),
+(137,3,'Latte 12 oz',2,58),
+(137,13,'Moka 12 oz',1,65),
+(138,26,'Pastel Tres Leches',1,72),
+(139,4,'Capuchino 12 oz',1,58),
+(140,17,'Hojicha Latte 12 oz',1,66),
+(141,16,'Latte de Avellana 12 oz',1,64),
+(141,5,'Matcha Latte 12 oz',1,68),
+(142,17,'Hojicha Latte 12 oz',1,66),
+(142,16,'Latte de Avellana 12 oz',1,64),
+(143,13,'Moka 12 oz',2,65),
+(143,17,'Hojicha Latte 12 oz',1,66),
+(144,14,'Caramel Macchiato 12 oz',1,68),
+(144,8,'Malteada Espresso y Cacao 16 oz',2,85),
+(144,22,'Malteada de Matcha 16 oz',1,85),
+(145,21,'Malteada de Chocolate 16 oz',1,78),
+(146,2,'Americano 12 oz',2,45),
+(147,25,'Pastel de Chocolate',1,78),
+(147,4,'Capuchino 12 oz',1,58),
+(148,4,'Capuchino 12 oz',1,58),
+(148,1,'Espresso',1,38),
+(149,24,'Malteada de Caramelo 16 oz',2,80),
+(150,14,'Caramel Macchiato 12 oz',1,68),
+(150,19,'Té de Jazmín 12 oz',1,42),
+(151,8,'Malteada Espresso y Cacao 16 oz',1,85),
+(152,24,'Malteada de Caramelo 16 oz',1,80),
+(152,4,'Capuchino 12 oz',1,58),
+(153,2,'Americano 12 oz',1,45),
+(153,14,'Caramel Macchiato 12 oz',1,68),
+(153,1,'Espresso',1,38),
+(154,5,'Matcha Latte 12 oz',2,68),
+(155,23,'Malteada de Fresa 16 oz',1,78),
+(156,24,'Malteada de Caramelo 16 oz',1,80),
+(156,2,'Americano 12 oz',1,45),
+(157,13,'Moka 12 oz',2,65);
+
+UPDATE pedidos SET cancelado_por = 13 WHERE id = 4;   -- lo canceló el propio cliente
+UPDATE pedidos p SET subtotal = (SELECT SUM(subtotal) FROM pedido_detalle d WHERE d.pedido_id = p.id),
+                     total    = subtotal + costo_envio;
+
+INSERT INTO resenas (producto_id, cliente_id, pedido_id, calificacion, comentario, visible, respuesta) VALUES
+(3,10,1,5,'El latte está buenísimo, la espuma perfecta.',1,'¡Gracias, Ana! Te esperamos pronto.'),
+(4,11,2,4,'Llegó caliente y a tiempo.',1,NULL),
+(5,12,3,3,'Rico, aunque lo sentí poco dulce.',1,'Gracias, Sofía. Puedes pedirlo más dulce en las notas.'),
+(6,15,6,1,'Visiten mi página de ofertas!!!',0,NULL);   -- oculta por moderación
+
+-- ---------------------------------------------------------------------
+-- KARDEX: se genera a partir de los datos de arriba para que cuadre exacto
+-- ---------------------------------------------------------------------
+-- Inventario inicial (igual para las 3 sucursales; Plaza Mayor recibe 60%)
+CREATE TEMPORARY TABLE inicial (insumo_id INT UNSIGNED, producto_id INT UNSIGNED, stock DECIMAL(12,2), minimo DECIMAL(12,2));
+INSERT INTO inicial VALUES
+(1,NULL,5000,1000),(2,NULL,32000,6000),(3,NULL,420,200),(4,NULL,4500,600),(5,NULL,12000,1500),
+(6,NULL,1200,200),(7,NULL,1000,200),(8,NULL,400,60),(9,NULL,220,50),(10,NULL,600,100),
+(11,NULL,1000,250),(12,NULL,1000,250),(13,NULL,300,100),(14,NULL,400,100),(15,NULL,400,100),(16,NULL,2000,500),
+(NULL,9,16,4),(NULL,10,16,4),(NULL,11,8,3),(NULL,12,8,3),
+(NULL,25,14,4),(NULL,26,14,4),(NULL,27,10,3),(NULL,28,12,4),(NULL,29,7,2),(NULL,30,8,2),(NULL,31,10,3),(NULL,32,7,2);
+
+INSERT INTO movimientos (sucursal_id, insumo_id, producto_id, tipo, cantidad, usuario_id, motivo, creado_en)
+SELECT s.id, t.insumo_id, t.producto_id, 'INVENTARIO_INICIAL',
+       ROUND(t.stock * IF(s.id = 3, 0.6, 1)), s.id + 3, 'Carga de inventario inicial', CURDATE() - INTERVAL 50 DAY
+FROM sucursales s CROSS JOIN inicial t;
+
+-- Compras recibidas: entra la cantidad convertida a unidad base
+INSERT INTO movimientos (sucursal_id, insumo_id, producto_id, tipo, cantidad, compra_id, usuario_id, motivo, creado_en)
+SELECT c.sucursal_id, d.insumo_id, d.producto_id, 'COMPRA', d.cantidad_base, c.id, c.usuario_id,
+       CONCAT('Recepción ', c.folio), c.fecha_recepcion
+FROM compra_detalle d JOIN compras c ON c.id = d.compra_id WHERE c.estado = 'RECIBIDA';
+
+-- Ventas de PREPARADOS: receta × cantidad vendida
+INSERT INTO movimientos (sucursal_id, insumo_id, tipo, cantidad, pedido_id, usuario_id, motivo, creado_en)
+SELECT p.sucursal_id, r.insumo_id, 'VENTA', -(r.cantidad * d.cantidad), p.id, p.cliente_id,
+       CONCAT('Venta ', p.folio), p.creado_en
+FROM pedido_detalle d JOIN pedidos p ON p.id = d.pedido_id JOIN recetas r ON r.producto_id = d.producto_id;
+
+-- Ventas de REVENTA: piezas
+INSERT INTO movimientos (sucursal_id, producto_id, tipo, cantidad, pedido_id, usuario_id, motivo, creado_en)
+SELECT p.sucursal_id, d.producto_id, 'VENTA', -d.cantidad, p.id, p.cliente_id, CONCAT('Venta ', p.folio), p.creado_en
+FROM pedido_detalle d JOIN pedidos p ON p.id = d.pedido_id JOIN productos pr ON pr.id = d.producto_id
+WHERE pr.tipo = 'REVENTA';
+
+-- Cancelación antes de preparar: regresa todo lo descontado
+INSERT INTO movimientos (sucursal_id, insumo_id, producto_id, tipo, cantidad, pedido_id, usuario_id, motivo, creado_en)
+SELECT m.sucursal_id, m.insumo_id, m.producto_id, 'CANCELACION', -m.cantidad, m.pedido_id, p.cliente_id,
+       CONCAT('Reintegro por cancelación ', p.folio), p.creado_en + INTERVAL 5 MINUTE
+FROM movimientos m JOIN pedidos p ON p.id = m.pedido_id
+WHERE m.tipo = 'VENTA' AND p.estado = 'CANCELADO';
+
+-- Merma y traspaso registrados a mano
+INSERT INTO movimientos (sucursal_id, insumo_id, tipo, cantidad, usuario_id, motivo, creado_en) VALUES
+(1,2,'MERMA',-1000,7,'Leche derramada en barra', NOW() - INTERVAL 1 DAY),
+(2,5,'MERMA',-600,8,'Helado derretido por falla del congelador', NOW() - INTERVAL 12 DAY),
+(3,2,'MERMA',-2000,9,'Leche caducada', NOW() - INTERVAL 18 DAY),
+(1,1,'MERMA',-250,7,'Calibración del molino', NOW() - INTERVAL 25 DAY),
+(2,3,'MERMA',-30,8,'Matcha humedecido', NOW() - INTERVAL 33 DAY),
+(1,1,'TRASPASO_SALIDA',-1000,4,'Traspaso a Ichi Coffee Campestre', NOW() - INTERVAL 1 DAY),
+(2,1,'TRASPASO_ENTRADA',1000,4,'Traspaso desde Ichi Coffee Centro Histórico', NOW() - INTERVAL 1 DAY);
+UPDATE movimientos SET referencia = 'TR-0001' WHERE tipo LIKE 'TRASPASO%';
+
+-- Costo de cada movimiento y saldo acumulado (como un estado de cuenta)
+UPDATE movimientos m LEFT JOIN insumos i ON i.id = m.insumo_id LEFT JOIN productos p ON p.id = m.producto_id
+SET m.costo_unitario = COALESCE(i.costo_unitario, p.costo, 0);
+CREATE TEMPORARY TABLE copia AS SELECT id, sucursal_id, insumo_id, producto_id, cantidad, creado_en FROM movimientos;
+UPDATE movimientos m SET m.saldo_resultante = (
+  SELECT SUM(c.cantidad) FROM copia c
+  WHERE c.sucursal_id = m.sucursal_id AND c.insumo_id <=> m.insumo_id AND c.producto_id <=> m.producto_id
+    AND (c.creado_en < m.creado_en OR (c.creado_en = m.creado_en AND c.id <= m.id)));
+DROP TEMPORARY TABLE copia;
+
+-- Existencias = suma del Kardex por sucursal y artículo
+INSERT INTO existencias (sucursal_id, insumo_id, producto_id, stock_actual, stock_minimo)
+SELECT m.sucursal_id, m.insumo_id, m.producto_id, SUM(m.cantidad), MAX(t.minimo)
+FROM movimientos m JOIN inicial t ON t.insumo_id <=> m.insumo_id AND t.producto_id <=> m.producto_id
+GROUP BY m.sucursal_id, m.insumo_id, m.producto_id;
+
+DROP TEMPORARY TABLE inicial;

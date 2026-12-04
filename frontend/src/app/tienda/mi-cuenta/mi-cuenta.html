@@ -1,0 +1,188 @@
+<section class="mx-auto max-w-5xl px-4 py-8 md:py-12">
+  <!-- Encabezado -->
+  <div class="relative overflow-hidden rounded-base border border-kraft-200 bg-gradient-to-br from-kraft-50 via-washi to-shu-50 p-6 md:p-8">
+    <div class="relative flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="text-xs font-semibold tracking-[0.25em] text-kraft-700 uppercase">Bienvenido de vuelta</p>
+        <h1 class="mt-1 font-display text-3xl font-extrabold text-heading">Hola, {{ sesion.usuario()?.nombre }}</h1>
+        <p class="mt-1 text-sm text-body">{{ activos().length ? 'Tienes ' + activos().length + (activos().length === 1 ? ' pedido en curso' : ' pedidos en curso') : 'No tienes pedidos en curso' }} · {{ historial().length }} anteriores</p>
+      </div>
+      <a routerLink="/catalogo" class="btn-primario">Hacer un pedido</a>
+    </div>
+  </div>
+
+  <!-- Tabs (Flowbite) -->
+  <div class="mt-6 border-b border-default">
+    <ul class="-mb-px flex text-center text-sm font-medium">
+      <li><button class="pestana" [class.pestana-activa]="pestana() === 'pedidos'" (click)="pestana.set('pedidos')">Mis pedidos</button></li>
+      <li><button class="pestana" [class.pestana-activa]="pestana() === 'direcciones'" (click)="pestana.set('direcciones')">Direcciones ({{ direcciones().length }})</button></li>
+    </ul>
+  </div>
+
+  @if (pestana() === 'pedidos') {
+    @if (cargando()) {
+      <div class="mt-6 h-40 animate-pulse rounded-base bg-neutral-tertiary"></div>
+    }
+
+    <!-- ============ EN CURSO ============ -->
+    @for (p of activos(); track p.id) {
+      <article class="tarjeta mt-6 overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-default bg-neutral-secondary-soft px-5 py-4">
+          <div>
+            <p class="text-xs text-body-subtle">{{ p.creado_en | date: "d 'de' MMMM, h:mm a" }}</p>
+            <p class="font-display text-lg font-semibold text-heading">Pedido {{ p.folio }}</p>
+          </div>
+          <span class="chip bg-brand-softer py-1 text-fg-brand-strong">
+            <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-brand"></span> {{ ESTADOS[p.estado] }}
+          </span>
+        </div>
+
+        <!-- Stepper (Flowbite) -->
+        <div class="px-5 pt-6 pb-2">
+          <ol class="flex w-full items-center">
+            @for (paso of pasos(p); track paso; let i = $index; let ultimo = $last) {
+              <li class="flex items-center" [class.w-full]="!ultimo">
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold sm:h-10 sm:w-10"
+                      [class]="i < avance(p) ? 'bg-brand text-white' : i === avance(p) ? 'bg-brand-soft text-fg-brand-strong ring-4 ring-brand-softer' : 'bg-neutral-tertiary text-body-subtle'">
+                  @if (i < avance(p)) {
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="m5 12 4 4L19 6"/></svg>
+                  } @else { {{ i + 1 }} }
+                </span>
+                @if (!ultimo) { <span class="mx-2 h-1 flex-1 rounded-full" [class]="i < avance(p) ? 'bg-brand' : 'bg-neutral-quaternary'"></span> }
+              </li>
+            }
+          </ol>
+          <ol class="mt-2 flex justify-between text-[11px] text-body-subtle sm:text-xs">
+            @for (paso of pasos(p); track paso; let i = $index) {
+              <li class="w-16 text-center first:text-left last:text-right" [class.font-semibold]="i === avance(p)" [class.text-heading]="i === avance(p)">{{ ESTADOS[paso] }}</li>
+            }
+          </ol>
+        </div>
+
+        <div class="grid gap-4 p-5 sm:grid-cols-[1fr_auto]">
+          <div class="text-sm">
+            <p class="text-heading"><b>{{ p.tipo_entrega === 'PICKUP' ? 'Recoges en' : 'Te lo lleva' }}</b> {{ p.sucursal }}</p>
+            @if (p.direccion) { <p class="text-body">Entrega en {{ p.direccion }}</p> }
+            <p class="mt-2 text-body">{{ resumen(p) }}</p>
+            <p class="mt-2 text-xs text-body-subtle">
+              {{ p.estado === 'LISTO' && p.tipo_entrega === 'PICKUP' ? '¡Ya puedes pasar por él! Di tu folio en barra.' : 'Tiempo estimado: ~' + minutosEstimados(p) + ' min desde que pagaste.' }}
+              <span class="ml-1 inline-flex items-center gap-1 font-medium text-matcha-700"><span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-matcha opacity-60"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-matcha"></span></span>En vivo: se actualiza solo</span>
+            </p>
+          </div>
+          <div class="flex flex-col items-start gap-2 sm:items-end">
+            <p class="text-xl font-bold text-heading">{{ p.total | currency: 'MXN' : 'symbol-narrow' }}</p>
+            <span class="chip" [class]="p.estado_pago === 'PAGADO' ? 'bg-success-soft text-fg-success-strong' : 'bg-warning-soft text-fg-warning'">{{ p.estado_pago === 'PAGADO' ? 'Pagado' : 'Pagas al recoger' }}</span>
+            @if (p.estado === 'PENDIENTE') {
+              <button type="button" (click)="cancelar(p)" class="text-sm font-medium text-fg-danger hover:underline">Cancelar pedido</button>
+            }
+          </div>
+        </div>
+      </article>
+    }
+
+    <!-- ============ ANTERIORES ============ -->
+    <h2 class="mt-10 font-display text-xl font-semibold text-heading">Pedidos anteriores</h2>
+    <div class="mt-4 space-y-3">
+      @for (p of historial(); track p.id) {
+        <article class="tarjeta">
+          <div class="flex items-center gap-3 p-4 sm:gap-4">
+            <div class="flex shrink-0 -space-x-3">
+              @for (d of p.detalle.slice(0, 2); track d.producto_id) {
+                <img [src]="d.imagen_url | imagen" alt="" class="h-12 w-12 rounded-full border-2 border-neutral-primary-soft bg-kraft-50 object-contain p-1" />
+              }
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-medium text-heading">{{ resumen(p) }}</p>
+              <p class="text-xs text-body-subtle">{{ p.folio }} · {{ p.creado_en | date: 'd MMM y' }} · {{ p.sucursal.replace('Ichi Coffee ', '') }}</p>
+              <p class="mt-1.5 flex items-center gap-2 sm:hidden">
+                <span class="chip" [class]="p.estado === 'CANCELADO' ? 'bg-danger-soft text-fg-danger' : 'bg-success-soft text-fg-success-strong'">{{ ESTADOS[p.estado] }}</span>
+                <span class="text-sm font-semibold text-heading">{{ p.total | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</span>
+              </p>
+            </div>
+            <span class="chip hidden sm:inline-flex" [class]="p.estado === 'CANCELADO' ? 'bg-danger-soft text-fg-danger' : 'bg-success-soft text-fg-success-strong'">{{ ESTADOS[p.estado] }}</span>
+            <p class="hidden w-20 text-right font-semibold text-heading sm:block">{{ p.total | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 border-t border-default px-4 py-2.5">
+            <button type="button" (click)="repetir(p)" class="btn-secundario !py-1.5 text-xs">Volver a pedir</button>
+            @if (p.estado === 'ENTREGADO') {
+              <button type="button" (click)="abrirResena(p)" class="btn-secundario !py-1.5 text-xs">★ Calificar</button>
+            }
+            <button type="button" (click)="abierto.set(abierto() === p.id ? null : p.id)" class="ml-auto text-xs font-medium text-body hover:text-heading">
+              {{ abierto() === p.id ? 'Ocultar ticket' : 'Ver ticket' }}
+            </button>
+          </div>
+          @if (abierto() === p.id) {
+            <div class="border-t border-dashed border-default-strong bg-neutral-secondary-soft px-4 py-3 font-mono text-xs text-body">
+              @for (d of p.detalle; track d.producto_id) {
+                <p class="flex justify-between"><span>{{ d.cantidad }} × {{ d.nombre_producto }}</span><span>{{ d.subtotal | currency: 'MXN' : 'symbol-narrow' }}</span></p>
+              }
+              @if (p.costo_envio) { <p class="flex justify-between"><span>Envío {{ p.distancia_km ? '(' + p.distancia_km + ' km)' : '' }}</span><span>{{ p.costo_envio | currency: 'MXN' : 'symbol-narrow' }}</span></p> }
+              <p class="mt-1 flex justify-between border-t border-default pt-1 font-bold text-heading"><span>TOTAL</span><span>{{ p.total | currency: 'MXN' : 'symbol-narrow' }}</span></p>
+              @if (p.motivo_cancelacion) { <p class="mt-1 text-fg-danger">Cancelado: {{ p.motivo_cancelacion }}</p> }
+            </div>
+          }
+        </article>
+      } @empty {
+        @if (!cargando()) {
+          <div class="rounded-base border border-dashed border-default-strong py-12 text-center">
+            <svg class="mx-auto h-12 w-12 text-kraft-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V8Zm11 1h1.5a2.5 2.5 0 0 1 0 5H16M8 2v3m3-3v3m3-3v3"/></svg>
+            <p class="mt-2 text-body">Aún no tienes pedidos anteriores.</p>
+          </div>
+        }
+      }
+    </div>
+  }
+
+  <!-- ============ DIRECCIONES ============ -->
+  @if (pestana() === 'direcciones') {
+    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+      @for (d of direcciones(); track d.id) {
+        <div class="tarjeta flex flex-col p-5">
+          <div class="flex items-center gap-2">
+            <svg class="h-5 w-5 text-fg-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+            <p class="font-semibold text-heading">{{ d.alias }}</p>
+            @if (d.es_principal) { <span class="chip bg-sumi text-washi">Principal</span> }
+          </div>
+          <p class="mt-2 text-sm text-body">{{ d.calle }}, {{ d.colonia }}</p>
+          <p class="text-sm text-body">CP {{ d.codigo_postal }} · León, Gto.</p>
+          @if (d.referencias) { <p class="mt-1 text-xs text-body-subtle">{{ d.referencias }}</p> }
+          <div class="mt-4 flex gap-4 border-t border-default pt-3 text-sm font-medium">
+            <button type="button" class="text-heading hover:underline" (click)="editarDireccion(d)">Editar</button>
+            <button type="button" class="text-fg-danger hover:underline" (click)="eliminarDireccion(d)">Eliminar</button>
+          </div>
+        </div>
+      }
+      <button type="button" (click)="nuevaDireccion()" class="flex min-h-40 flex-col items-center justify-center gap-2 rounded-base border-2 border-dashed border-default-strong text-body hover:border-brand hover:text-fg-brand">
+        <span class="text-3xl">+</span>
+        <span class="text-sm font-medium">Agregar dirección</span>
+      </button>
+    </div>
+  }
+</section>
+
+@if (modalDireccion()) {
+  <app-modal [titulo]="editando() ? 'Editar dirección' : 'Nueva dirección'" subtitulo="El punto del mapa define tu costo de envío." ancho="sm:max-w-2xl" (cerrar)="modalDireccion.set(false)">
+    <app-direccion-form [direccion]="editando()" [principal]="!direcciones().length" (guardada)="direccionGuardada()" (cancelar)="modalDireccion.set(false)" />
+  </app-modal>
+}
+
+@if (resenando(); as r) {
+  <app-modal titulo="Califica tu compra" [subtitulo]="r.item.nombre_producto + ' · ' + r.pedido.folio" (cerrar)="resenando.set(null)">
+    <div class="text-center">
+      <img [src]="r.item.imagen_url | imagen" alt="" class="mx-auto h-24 w-24 rounded-full bg-kraft-50 object-contain p-2" />
+      <div class="mt-4 flex justify-center gap-1">
+        @for (n of [1, 2, 3, 4, 5]; track n) {
+          <button type="button" (click)="calificacion = n" [attr.aria-label]="n + ' estrellas'">
+            <svg class="h-9 w-9 transition" [class]="n <= calificacion ? 'text-fg-yellow' : 'text-neutral-quaternary'" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
+          </button>
+        }
+      </div>
+      <p class="mt-1 text-sm text-body-subtle">{{ ['', 'Malo', 'Regular', 'Bueno', 'Muy bueno', '¡Excelente!'][calificacion] }}</p>
+    </div>
+    <textarea [(ngModel)]="comentario" rows="3" maxlength="500" class="campo mt-4" placeholder="¿Qué te pareció? (opcional)"></textarea>
+    <div class="mt-4 flex justify-end gap-2">
+      <button type="button" class="btn-secundario" (click)="resenando.set(null)">Después</button>
+      <button type="button" class="btn-primario" (click)="enviarResena()">Publicar reseña</button>
+    </div>
+  </app-modal>
+}

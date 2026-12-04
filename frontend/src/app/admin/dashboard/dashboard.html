@@ -1,0 +1,208 @@
+<div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+  <div>
+    <h1 class="text-2xl font-bold">Dashboard</h1>
+    <p class="text-sm text-sumi-500">{{ nombreSucursal() }} · hoy {{ semana()[6]?.fecha | date: "EEEE d 'de' MMMM" }}</p>
+  </div>
+  @if (sesion.veTodas()) {
+    <select [(ngModel)]="sucursalId" (ngModelChange)="cambiarSucursal()" class="campo !w-auto">
+      <option [ngValue]="null">Todas las sucursales</option>
+      @for (s of sucursales(); track s.id) { <option [ngValue]="s.id">{{ s.nombre }}</option> }
+    </select>
+  }
+</div>
+
+<div class="mt-4 flex border-b border-sumi-200">
+  <button class="pestana" [class.pestana-activa]="pestana() === 'resumen'" (click)="pestana.set('resumen'); cargar()">Resumen de hoy</button>
+  <button class="pestana" [class.pestana-activa]="pestana() === 'reportes'" (click)="cargarReportes()">Reportes</button>
+</div>
+
+@if (pestana() === 'resumen') {
+  @if (datos(); as d) {
+    <!-- KPIs -->
+    <div class="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div class="tarjeta p-4">
+        <p class="text-xs font-medium text-sumi-500">Ventas de hoy</p>
+        <p class="mt-1 text-2xl font-extrabold">{{ d.kpis.ventas_hoy | currency: 'MXN' : 'symbol-narrow' }}</p>
+        <p class="text-xs text-sumi-500">{{ d.kpis.pedidos_hoy }} pedidos</p>
+      </div>
+      <div class="tarjeta p-4">
+        <p class="text-xs font-medium text-sumi-500">Ticket promedio</p>
+        <p class="mt-1 text-2xl font-extrabold">{{ d.kpis.ticket_promedio | currency: 'MXN' : 'symbol-narrow' }}</p>
+        <p class="text-xs text-sumi-500">por pedido hoy</p>
+      </div>
+      <a routerLink="/admin/barra" class="tarjeta p-4 hover:border-kraft">
+        <p class="text-xs font-medium text-sumi-500">Pedidos activos en barra</p>
+        <p class="mt-1 text-2xl font-extrabold text-sumi-700">{{ d.kpis.pedidos_activos }}</p>
+        <p class="text-xs text-sumi-700">Ir a la barra →</p>
+      </a>
+      <a routerLink="/admin/inventario" class="tarjeta p-4 hover:border-kraft" [class.!border-shu]="d.kpis.alertas_stock > 0">
+        <p class="text-xs font-medium text-sumi-500">Alertas de stock mínimo</p>
+        <p class="mt-1 text-2xl font-extrabold" [class.text-shu]="d.kpis.alertas_stock > 0">{{ d.kpis.alertas_stock }}</p>
+        <p class="text-xs text-sumi-500">insumos o productos</p>
+      </a>
+    </div>
+
+    <div class="mt-5 grid gap-4 lg:grid-cols-3">
+      <!-- Barras de la semana -->
+      <section class="tarjeta p-5 lg:col-span-2">
+        <h2 class="font-bold">Ventas de los últimos 7 días</h2>
+        <div class="mt-4 flex h-48 items-end gap-3">
+          @for (dia of semana(); track dia.fecha; let ultimo = $last) {
+            <div class="flex h-full flex-1 flex-col items-center gap-1">
+              <span class="text-[10px] font-semibold text-sumi-500">{{ dia.ventas ? (dia.ventas | currency: 'MXN' : 'symbol-narrow' : '1.0-0') : '' }}</span>
+              <div class="flex w-full flex-1 items-end">
+                <div class="w-full rounded-t-md transition-all" [style.height.%]="dia.alto || 2"
+                     [class]="ultimo ? 'bg-kraft-700' : 'bg-kraft-300'"></div>
+              </div>
+              <span class="text-xs capitalize text-sumi-500" [class.font-bold]="ultimo">{{ dia.fecha + 'T12:00' | date: 'EEE' }}</span>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Dona por categoría -->
+      <section class="tarjeta p-5">
+        <h2 class="font-bold">Ventas por categoría</h2>
+        <div class="mt-4 flex items-center gap-4">
+          <div class="relative h-32 w-32 shrink-0 rounded-full" [style.background]="dona().fondo">
+            <div class="absolute inset-5 rounded-full bg-white"></div>
+          </div>
+          <ul class="space-y-1.5 text-sm">
+            @for (p of dona().partes; track p.categoria) {
+              <li class="flex items-center gap-2"><span class="h-3 w-3 rounded-sm" [style.background]="p.color"></span>{{ p.categoria }} <b>{{ p.porcentaje }}%</b></li>
+            }
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <div class="mt-5 grid gap-4 lg:grid-cols-3">
+      <!-- Alertas -->
+      <section class="tarjeta p-5">
+        <h2 class="font-bold">⚠️ Stock bajo</h2>
+        <ul class="mt-3 space-y-2">
+          @for (a of d.alertas; track a.id) {
+            <li class="flex items-center justify-between rounded-lg bg-shu/5 p-2.5 text-sm">
+              <div>
+                <p class="font-semibold">{{ a.articulo }} @if (a.clase_abc) { <span class="chip bg-sumi text-white">{{ a.clase_abc }}</span> }</p>
+                <p class="text-xs text-sumi-500">{{ a.sucursal }}</p>
+              </div>
+              <p class="text-right text-xs"><b class="text-shu">{{ a.stock_actual | number: '1.0-0' }} {{ a.unidad }}</b><br />mín. {{ a.stock_minimo | number: '1.0-0' }}</p>
+            </li>
+          } @empty {
+            <li class="text-sm text-matcha">Todo el inventario está por encima del mínimo ✓</li>
+          }
+        </ul>
+      </section>
+
+      <!-- Últimos pedidos -->
+      <section class="tarjeta overflow-hidden lg:col-span-2">
+        <div class="flex items-center justify-between p-5 pb-3">
+          <h2 class="font-bold">Últimos pedidos</h2>
+          <a routerLink="/admin/barra" class="text-sm font-semibold text-sumi-700 hover:underline">Ver todos</a>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="tabla">
+            <thead><tr><th>Folio</th><th>Cliente</th><th>Sucursal</th><th>Total</th><th>Estado</th></tr></thead>
+            <tbody>
+              @for (p of d.ultimos_pedidos; track p.id) {
+                <tr>
+                  <td class="whitespace-nowrap font-bold text-sumi">{{ p.folio }}</td>
+                  <td>{{ p.cliente }}</td>
+                  <td>{{ p.sucursal.replace('Ichi Coffee ', '') }}</td>
+                  <td class="font-semibold">{{ p.total | currency: 'MXN' : 'symbol-narrow' }}</td>
+                  <td><span class="chip" [class]="p.estado === 'CANCELADO' ? 'bg-shu/10 text-shu' : p.estado === 'ENTREGADO' ? 'bg-matcha/10 text-matcha' : 'bg-amber-100 text-amber-700'">{{ ESTADOS[p.estado] }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  } @else {
+    <div class="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      @for (i of [1, 2, 3, 4]; track i) { <div class="h-24 animate-pulse rounded-2xl bg-kraft-100"></div> }
+    </div>
+  }
+}
+
+@if (pestana() === 'reportes') {
+  <div class="tarjeta mt-5 flex flex-wrap items-end gap-3 p-4">
+    <div><label class="etiqueta">Desde</label><input type="date" [(ngModel)]="desde" class="campo" /></div>
+    <div><label class="etiqueta">Hasta</label><input type="date" [(ngModel)]="hasta" class="campo" /></div>
+    <button class="btn-secundario" (click)="cargarReportes()">Actualizar</button>
+    <div class="ml-auto flex flex-wrap gap-2">
+      <button class="inline-flex items-center gap-2 rounded-base bg-[#107C41] px-4 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-[#0B5E31] focus:ring-4 focus:ring-green-200 disabled:opacity-60"
+              [disabled]="descargando() !== null" (click)="descargar('excel')">
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Zm0 0v6h6M8 13l4 5m0-5-4 5"/></svg>
+        {{ descargando() === 'excel' ? 'Generando…' : 'Excel con gráficas' }}
+      </button>
+      <button class="inline-flex items-center gap-2 rounded-base bg-[#B91C1C] px-4 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-[#991B1B] focus:ring-4 focus:ring-red-200 disabled:opacity-60"
+              [disabled]="descargando() !== null" (click)="descargar('pdf')">
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Zm0 0v6h6M9 13h6M9 17h4"/></svg>
+        {{ descargando() === 'pdf' ? 'Generando…' : 'Reporte ejecutivo PDF' }}
+      </button>
+    </div>
+  </div>
+  <p class="mt-2 text-xs text-sumi-500">Los archivos incluyen KPIs contra el periodo anterior, gráficas, productos, insumos, mermas y alertas de stock{{ sucursalId ? ' de la sucursal elegida' : ' de todas las sucursales' }}.</p>
+
+  @if (reportes(); as r) {
+    <div class="mt-5 grid gap-4 sm:grid-cols-2">
+      @for (c of r.por_canal; track c.canal) {
+        <div class="tarjeta flex items-center gap-4 p-5">
+          <span class="text-3xl">{{ c.canal === 'PICKUP' ? '🏪' : '🛵' }}</span>
+          <div>
+            <p class="text-sm text-sumi-500">{{ c.canal === 'PICKUP' ? 'Recoger en sucursal' : 'Envío a domicilio' }}</p>
+            <p class="text-2xl font-extrabold">{{ c.ingresos | currency: 'MXN' : 'symbol-narrow' }}</p>
+            <p class="text-xs text-sumi-500">{{ c.pedidos }} pedidos</p>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="mt-5 grid gap-4 lg:grid-cols-2">
+      <section class="tarjeta p-5">
+        <h2 class="font-bold">Productos más vendidos</h2>
+        <ul class="mt-4 space-y-2.5">
+          @for (p of r.top_productos; track p.producto) {
+            <li>
+              <div class="flex justify-between text-sm"><span>{{ p.producto }}</span><span class="font-semibold">{{ p.unidades }} · {{ p.ingresos | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</span></div>
+              <div class="mt-1 h-2 rounded-full bg-kraft-100"><div class="h-2 rounded-full bg-kraft-600" [style.width.%]="p.unidades / maxUnidades() * 100"></div></div>
+            </li>
+          } @empty { <li class="text-sm text-sumi-500">Sin ventas en el periodo</li> }
+        </ul>
+      </section>
+
+      <section class="tarjeta overflow-hidden">
+        <div class="flex items-center justify-between p-5 pb-3"><h2 class="font-bold">Consumo de insumos</h2></div>
+        <div class="max-h-80 overflow-y-auto">
+          <table class="tabla">
+            <thead><tr><th>Insumo</th><th class="text-right">Consumido</th></tr></thead>
+            <tbody>
+              @for (c of r.consumo_insumos; track c.insumo) {
+                <tr><td>{{ c.insumo }}</td><td class="text-right font-semibold">{{ c.consumido | number: '1.0-0' }} {{ c.unidad }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="tarjeta mt-5 overflow-hidden">
+      <div class="flex items-center justify-between p-5 pb-3">
+        <h2 class="font-bold">Mermas <span class="text-sm font-normal text-shu">· {{ totalMermas() | currency: 'MXN' : 'symbol-narrow' }}</span></h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="tabla">
+          <thead><tr><th>Fecha</th><th>Sucursal</th><th>Artículo</th><th>Cantidad</th><th>Costo</th><th>Motivo</th></tr></thead>
+          <tbody>
+            @for (m of r.mermas; track $index) {
+              <tr><td>{{ m.creado_en | date: 'd MMM, h:mm a' }}</td><td>{{ m.sucursal.replace('Ichi Coffee ', '') }}</td><td>{{ m.articulo }}</td>
+                <td>{{ m.cantidad | number: '1.0-2' }}</td><td class="text-shu">{{ m.costo | currency: 'MXN' : 'symbol-narrow' }}</td><td>{{ m.motivo }}</td></tr>
+            } @empty { <tr><td colspan="6" class="py-6 text-center text-sumi-500">Sin mermas en el periodo</td></tr> }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+}

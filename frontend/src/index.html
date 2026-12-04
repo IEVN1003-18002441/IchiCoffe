@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ichi Coffee</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Pide tu café en línea y recógelo en tu sucursal Ichi Coffee de León, Gto." />
+    <meta name="theme-color" content="#3B2923" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <!-- iPhone / iPad: ícono y modo app al agregar a la pantalla de inicio -->
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Ichi Coffee" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <script>
+      // PWA: el navegador puede ofrecer la instalación antes de que cargue Angular; guardamos el evento.
+      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__eventoInstalar = e; });
+    </script>
+  </head>
+  <body class="bg-washi text-sumi antialiased">
+    <app-root></app-root>
+    <noscript>Activa JavaScript para usar Ichi Coffee.</noscript>
+  </body>
+</html>

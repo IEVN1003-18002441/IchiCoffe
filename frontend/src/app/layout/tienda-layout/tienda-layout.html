@@ -1,0 +1,193 @@
+<div class="flex min-h-screen flex-col pb-16 md:pb-0">
+  <!-- Franja superior -->
+  <div class="bg-brand text-xs text-white">
+    <div class="mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-2">
+      <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 16V6h11v10M14 9h4l3 4v3h-7M7.5 18.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm11 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z"/></svg>
+      <span>Pide en línea y recoge sin fila, o recíbelo en casa</span>
+    </div>
+  </div>
+
+  <!-- Navbar (Flowbite) -->
+  <nav class="sticky top-0 z-40 border-b border-default bg-washi/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
+      <a routerLink="/" aria-label="Inicio"><app-logo /></a>
+
+      <ul class="hidden items-center gap-1 text-sm font-medium md:flex">
+        <li><a routerLink="/" routerLinkActive="!text-fg-brand bg-brand-softer" [routerLinkActiveOptions]="{ exact: true }" class="rounded-base px-3 py-2 text-body hover:text-heading">Inicio</a></li>
+        <li><a routerLink="/catalogo" routerLinkActive="!text-fg-brand bg-brand-softer" class="rounded-base px-3 py-2 text-body hover:text-heading">Menú</a></li>
+        @if (sesion.esCliente()) {
+          <li><a routerLink="/mi-cuenta" routerLinkActive="!text-fg-brand bg-brand-softer" class="rounded-base px-3 py-2 text-body hover:text-heading">Mis pedidos</a></li>
+        }
+        @if (sesion.esPersonal()) {
+          <li><a [routerLink]="sesion.inicio()" class="rounded-base px-3 py-2 text-body hover:text-heading">Panel</a></li>
+        }
+      </ul>
+
+      <div class="flex items-center gap-2">
+        <!-- Sucursal elegida -->
+        <div class="relative hidden sm:block">
+          <button type="button" (click)="menuSucursal.set(!menuSucursal()); menuUsuario.set(false)"
+                  class="inline-flex items-center gap-2 rounded-base border border-default-medium bg-neutral-primary-soft px-3 py-2 text-left shadow-xs hover:bg-neutral-secondary-medium">
+            <svg class="h-4 w-4 text-fg-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+            <span class="leading-tight">
+              <span class="block text-[10px] text-body-subtle">Recoge en</span>
+              <span class="block max-w-36 truncate text-sm font-medium text-heading">{{ suc.elegida()?.nombre?.replace('Ichi Coffee ', '') || 'Elige sucursal' }}</span>
+            </span>
+            <svg class="h-4 w-4 text-body" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="m19 9-7 7-7-7"/></svg>
+          </button>
+          @if (menuSucursal()) { <ng-container *ngTemplateOutlet="listaSucursales" /> }
+        </div>
+
+        <!-- Carrito -->
+        <a routerLink="/carrito" class="relative hidden h-10 w-10 items-center justify-center rounded-base text-heading hover:bg-neutral-tertiary md:inline-flex" aria-label="Carrito">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 7Zm3 0V6a4 4 0 1 1 8 0v1"/></svg>
+          @if (carrito.piezas()) {
+            <span class="absolute -top-0.5 -right-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-washi bg-brand px-1 text-[10px] font-bold text-white">{{ carrito.piezas() }}</span>
+          }
+        </a>
+
+        <!-- Usuario -->
+        @if (sesion.usuario(); as u) {
+          <div class="relative">
+            <button type="button" (click)="menuUsuario.set(!menuUsuario()); menuSucursal.set(false)" aria-label="Mi cuenta"
+                    class="grid h-10 w-10 place-items-center rounded-full bg-kraft-600 text-sm font-semibold text-white ring-2 ring-kraft-200 hover:ring-kraft">{{ iniciales() }}</button>
+            @if (menuUsuario()) {
+              <div class="fixed inset-0 z-40" (click)="menuUsuario.set(false)"></div>
+              <div class="absolute right-0 z-50 mt-2 w-56 rounded-base border border-default-medium bg-neutral-primary-medium shadow-lg">
+                <div class="border-b border-default px-4 py-3 text-sm">
+                  <p class="font-medium text-heading">{{ u.nombre }} {{ u.apellidos }}</p>
+                  <p class="truncate text-body-subtle">{{ u.email }}</p>
+                </div>
+                <ul class="p-2 text-sm font-medium text-body">
+                  @if (sesion.esCliente()) {
+                    <li><a routerLink="/mi-cuenta" (click)="menuUsuario.set(false)" class="block rounded-sm p-2 hover:bg-neutral-tertiary-medium hover:text-heading">Mis pedidos</a></li>
+                    <li><a routerLink="/mi-cuenta" [queryParams]="{ seccion: 'direcciones' }" (click)="menuUsuario.set(false)" class="block rounded-sm p-2 hover:bg-neutral-tertiary-medium hover:text-heading">Mis direcciones</a></li>
+                  } @else {
+                    <li><a [routerLink]="sesion.inicio()" (click)="menuUsuario.set(false)" class="block rounded-sm p-2 hover:bg-neutral-tertiary-medium hover:text-heading">Ir al panel</a></li>
+                  }
+                  <li><app-instalar-app variante="menu" /></li>
+                  <li><button (click)="salir()" class="block w-full rounded-sm p-2 text-left text-fg-danger hover:bg-danger-soft">Cerrar sesión</button></li>
+                </ul>
+              </div>
+            }
+          </div>
+        } @else {
+          <a routerLink="/login" class="btn-primario hidden md:inline-flex">Iniciar sesión</a>
+        }
+      </div>
+    </div>
+
+    <!-- Celular: sucursal en una línea -->
+    <div class="relative border-t border-default px-4 py-2 sm:hidden">
+      <button type="button" (click)="menuSucursal.set(!menuSucursal())" class="flex w-full items-center gap-2 text-sm">
+        <svg class="h-4 w-4 shrink-0 text-fg-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+        <span class="text-body-subtle">Recoge en</span>
+        <span class="truncate font-medium text-heading">{{ suc.elegida()?.nombre?.replace('Ichi Coffee ', '') }}</span>
+        @if (suc.elegida(); as s) {
+          <span class="chip ml-auto shrink-0" [class]="s.abierta_ahora ? 'bg-success-soft text-fg-success-strong' : 'bg-danger-soft text-fg-danger'">{{ s.abierta_ahora ? 'Abierta' : 'Cerrada' }}</span>
+        }
+      </button>
+      @if (menuSucursal()) { <ng-container *ngTemplateOutlet="listaSucursales" /> }
+    </div>
+  </nav>
+
+  <main class="flex-1">
+    <router-outlet />
+  </main>
+
+  <!-- Pie -->
+  <footer class="mt-16 border-t border-kraft-200 bg-kraft-50 text-body">
+    <div class="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-3">
+      <div>
+        <app-logo />
+        <p class="mt-4 max-w-xs text-sm leading-relaxed">Café de especialidad con inspiración japonesa en León, Gto. Cada taza se prepara al momento: una a la vez.</p>
+      </div>
+      <div class="md:col-span-2">
+        <h3 class="mb-4 font-display text-lg font-semibold text-heading">Sucursales</h3>
+        <ul class="grid gap-4 text-sm sm:grid-cols-3">
+          @for (s of suc.sucursales(); track s.id) {
+            <li class="rounded-base border border-kraft-200 bg-white p-4">
+              <p class="font-medium text-heading">{{ s.nombre.replace('Ichi Coffee ', '') }}</p>
+              <p class="mt-1 text-xs">{{ s.direccion }}</p>
+              <p class="mt-2 text-xs">{{ s.hora_apertura }} – {{ s.hora_cierre }} · {{ s.telefono }}</p>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-kraft-200 py-5 text-center text-xs text-body-subtle">
+      © 2026 Ichi Coffee · León, Guanajuato · Precios en MXN con IVA incluido
+      <span class="mt-2 flex justify-center gap-4">
+        <a routerLink="/terminos" class="hover:text-heading hover:underline">Términos y condiciones</a>
+        <a routerLink="/privacidad" class="hover:text-heading hover:underline">Aviso de privacidad</a>
+      </span>
+      <span class="mt-1 block font-display tracking-[0.3em] text-kraft-500" aria-hidden="true">一杯ずつ</span>
+    </div>
+  </footer>
+
+  <!-- Navegación inferior en celular (Flowbite bottom navigation) -->
+  <div class="fixed bottom-0 left-0 z-40 h-16 w-full border-t border-default bg-neutral-primary-soft md:hidden">
+    <div class="mx-auto grid h-full max-w-lg grid-cols-5 font-medium">
+      <a routerLink="/" routerLinkActive="!text-fg-brand" [routerLinkActiveOptions]="{ exact: true }" class="inline-flex flex-col items-center justify-center px-2 text-body hover:bg-neutral-secondary-medium">
+        <svg class="mb-1 h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg>
+        <span class="text-xs">Inicio</span>
+      </a>
+      <a routerLink="/catalogo" routerLinkActive="!text-fg-brand" class="group inline-flex flex-col items-center justify-center px-2 text-body hover:bg-neutral-secondary-medium">
+        <svg class="mb-1 h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V8Zm13 1h1.5a2.5 2.5 0 0 1 0 5H17M7 3v2m4-2v2"/></svg>
+        <span class="text-xs">Menú</span>
+      </a>
+      <a [routerLink]="sesion.esCliente() ? '/mi-cuenta' : '/login'" routerLinkActive="!text-fg-brand" class="inline-flex flex-col items-center justify-center px-2 text-body hover:bg-neutral-secondary-medium">
+        <svg class="mb-1 h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M9 5h10M9 12h10M9 19h10M5 5h.01M5 12h.01M5 19h.01"/></svg>
+        <span class="text-xs">Pedidos</span>
+      </a>
+      <a routerLink="/carrito" routerLinkActive="!text-fg-brand" class="relative inline-flex flex-col items-center justify-center px-2 text-body hover:bg-neutral-secondary-medium">
+        <svg class="mb-1 h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 7Zm3 0V6a4 4 0 1 1 8 0v1"/></svg>
+        @if (carrito.piezas()) {
+          <span class="absolute top-1.5 left-1/2 ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-white">{{ carrito.piezas() }}</span>
+        }
+        <span class="text-xs">Carrito</span>
+      </a>
+      @if (sesion.usuario()) {
+        <button type="button" (click)="menuUsuario.set(!menuUsuario())" class="inline-flex flex-col items-center justify-center px-2 text-body hover:bg-neutral-secondary-medium">
+          <span class="mb-1 grid h-6 w-6 place-items-center rounded-full bg-sumi text-[10px] font-semibold text-washi">{{ iniciales() }}</span>
+          <span class="text-xs">Cuenta</span>
+        </button>
+      } @else {
+        <a routerLink="/login" class="inline-flex flex-col items-center justify-center px-2 text-body hover:bg-neutral-secondary-medium">
+          <svg class="mb-1 h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <span class="text-xs">Entrar</span>
+        </a>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- Lista de sucursales (dropdown de Flowbite) -->
+<ng-template #listaSucursales>
+  <div class="fixed inset-0 z-40" (click)="menuSucursal.set(false)"></div>
+  <div class="absolute right-0 left-0 z-50 mt-2 rounded-base border border-default-medium bg-neutral-primary-medium shadow-lg sm:left-auto sm:w-80">
+    <p class="border-b border-default px-4 py-2.5 text-xs text-body-subtle">El menú muestra lo disponible en la sucursal que elijas.</p>
+    <ul class="p-2">
+      @for (s of suc.sucursales(); track s.id) {
+        <li>
+          <button type="button" (click)="elegirSucursal(s.id)"
+                  class="flex w-full items-start gap-3 rounded-sm p-2.5 text-left hover:bg-neutral-tertiary-medium"
+                  [class.bg-brand-softer]="s.id === suc.elegidaId()">
+            <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2"
+                  [class]="s.id === suc.elegidaId() ? 'border-brand bg-brand' : 'border-default-strong'">
+              @if (s.id === suc.elegidaId()) { <span class="h-1.5 w-1.5 rounded-full bg-white"></span> }
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-sm font-medium text-heading">{{ s.nombre.replace('Ichi Coffee ', '') }}</span>
+              <span class="block truncate text-xs text-body-subtle">{{ s.direccion }}</span>
+              <span class="mt-1 inline-flex items-center gap-1 text-xs" [class]="s.abierta_ahora ? 'text-fg-success' : 'text-fg-danger'">
+                <span class="h-1.5 w-1.5 rounded-full" [class]="s.abierta_ahora ? 'bg-success' : 'bg-danger'"></span>
+                {{ s.abierta_ahora ? 'Abierta · cierra ' + s.hora_cierre : 'Cerrada · abre ' + s.hora_apertura }}
+              </span>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  </div>
+</ng-template>
